@@ -5,7 +5,8 @@ import 'services/auth_service.dart';
 import '../admin/admin_dashboard.dart';
 import 'signup_page.dart';
 import 'forgot_password_page.dart';
-import 'profile_page.dart';
+
+import '../lessons/student_home_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -64,14 +65,14 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         );
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ProfilePage(user: user),
-          ),
-        );
-      }
+      }  else {
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (_) => StudentHomePage(user: user),
+    ),
+  );
+}
     } catch (e, stackTrace) {
       debugPrint('LOGIN ERROR: $e');
       debugPrint('STACK TRACE: $stackTrace');

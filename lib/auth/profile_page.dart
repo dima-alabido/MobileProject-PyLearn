@@ -5,8 +5,6 @@ import 'change_password_page.dart';
 import 'settings_page.dart';
 import 'help_support_page.dart';
 import 'welcome_page.dart';
-import '../quiz/quiz_list_screen.dart';
-import '../quiz/progress_screen.dart';
 
 class ProfilePage extends StatefulWidget {
   final Map<String, Object?> user;
@@ -110,32 +108,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
 
                 const SizedBox(height: 35),
-
-                _profileOption(
-                  icon: Icons.quiz_outlined,
-                  title: 'الاختبارات',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => QuizListScreen(userId: currentUser['id'] as int),
-                      ),
-                    );
-                  },
-                ),
-
-                _profileOption(
-                  icon: Icons.bar_chart_rounded,
-                  title: 'تقدمي',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ProgressScreen(userId: currentUser['id'] as int),
-                      ),
-                    );
-                  },
-                ),
 
                 _profileOption(
                   icon: Icons.edit_outlined,

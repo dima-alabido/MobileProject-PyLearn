@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import 'services/auth_service.dart';
@@ -31,53 +32,52 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-  Future<void> _signup() async {
-    if (!_formKey.currentState!.validate()) return;
+  
+Future<void> _signup() async {
+  if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-    try {
-      final success = await _authService.registerStudent(
-        name: _nameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+  try {
+    final success = await _authService.registerStudent(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('تم إنشاء الحساب بنجاح!'),
-            backgroundColor: Color(0xFF27A88A),
-          ),
-        );
+    if (success) {
+      // Return to the first page, which is the LoginPage.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
 
-        _formKey.currentState!.reset();
-        _nameController.clear();
-        _emailController.clear();
-        _passwordController.clear();
-        _confirmPasswordController.clear();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('البريد الإلكتروني مستخدم بالفعل'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('البريد الإلكتروني مستخدم بالفعل'),
+        backgroundColor: Colors.red,
+      ),
+    );
+  } catch (e, stackTrace) {
+    debugPrint('SIGNUP ERROR: $e');
+    debugPrint('STACK TRACE: $stackTrace');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حدث خطأ أثناء إنشاء الحساب')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('حدث خطأ أثناء إنشاء الحساب'),
+        backgroundColor: Colors.red,
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +93,10 @@ class _SignupPageState extends State<SignupPage> {
           elevation: 0,
           title: const Text(
             'إنشاء حساب جديد',
-            style: TextStyle(color: navy, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           iconTheme: const IconThemeData(color: navy),
         ),
@@ -108,7 +111,11 @@ class _SignupPageState extends State<SignupPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Icon(Icons.school_rounded, size: 65, color: blue),
+                      const Icon(
+                        Icons.school_rounded,
+                        size: 65,
+                        color: blue,
+                      ),
                       const SizedBox(height: 16),
 
                       const Text(
@@ -125,7 +132,10 @@ class _SignupPageState extends State<SignupPage> {
                       const Text(
                         'أنشئ حسابك وابدأ رحلة تعلم البرمجة',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey, fontSize: 15),
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 15,
+                        ),
                       ),
                       const SizedBox(height: 32),
 
@@ -269,21 +279,30 @@ class _SignupPageState extends State<SignupPage> {
       textDirection: textDirection,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: const Color(0xFF3989E8)),
+        prefixIcon: Icon(
+          icon,
+          color: const Color(0xFF3989E8),
+        ),
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(
+            color: Color(0xFFE2E8F0),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(
+            color: Color(0xFFE2E8F0),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF3989E8)),
+          borderSide: const BorderSide(
+            color: Color(0xFF3989E8),
+          ),
         ),
       ),
     );

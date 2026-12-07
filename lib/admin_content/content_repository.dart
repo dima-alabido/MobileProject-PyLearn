@@ -120,6 +120,154 @@ class ContentRepository {
     await (await _db).delete('lessons', where: 'id = ?', whereArgs: [id]);
   }
 
+  // ---------------- Student Lessons ----------------
+
+  // Get categories that contain published lessons only.
+  Future<List<LessonCategory>> getStudentCategories() async {
+    final rows = await (await _db).rawQuery('''
+      SELECT c.id, c.name, COUNT(l.id) AS lesson_count
+      FROM categories c
+      INNER JOIN lessons l ON l.category_id = c.id
+      WHERE l.is_published = 1
+      GROUP BY c.id, c.name
+      ORDER BY c.name
+    ''');
+
+    return rows.map(LessonCategory.fromMap).toList();
+  }
+
+  // Get published lessons, optionally filtered by category or search.
+  Future<List<Lesson>> getStudentLessons({
+    int? categoryId,
+    String? search,
+  }) async {
+    final conditions = <String>['l.is_published = 1'];
+    final args = <Object?>[];
+
+    if (categoryId != null) {
+      conditions.add('l.category_id = ?');
+      args.add(categoryId);
+    }
+
+    if (search != null && search.trim().isNotEmpty) {
+      conditions.add('l.title LIKE ?');
+      args.add('%${search.trim()}%');
+    }
+
+    final rows = await (await _db).rawQuery('''
+      SELECT l.*, c.name AS category_name
+      FROM lessons l
+      INNER JOIN categories c ON c.id = l.category_id
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY l.sort_order, l.id
+    ''', args);
+
+    return rows.map(Lesson.fromMap).toList();
+  }
+
+  // Get one published lesson.
+  Future<Lesson?> getStudentLessonDetails(int lessonId) async {
+    final rows = await (await _db).rawQuery('''
+      SELECT l.*, c.name AS category_name
+      FROM lessons l
+      INNER JOIN categories c ON c.id = l.category_id
+      WHERE l.id = ? AND l.is_published = 1
+      LIMIT 1
+    ''', [lessonId]);
+
+    if (rows.isEmpty) return null;
+
+    return Lesson.fromMap(rows.first);
+  }
+
+  // ---------------- Student Favorites ----------------
+
+  Future<bool> isFavorite(int userId, int lessonId) async {
+    final count = Sqflite.firstIntValue(
+      await (await _db).rawQuery('''
+        SELECT COUNT(*) FROM favorites
+        WHERE user_id = ? AND lesson_id = ?
+      ''', [userId, lessonId]),
+    ) ?? 0;
+
+    return count > 0;
+  }
+
+  Future<void> toggleFavorite(int userId, int lessonId) async {
+    final db = await _db;
+
+    final exists = await isFavorite(userId, lessonId);
+
+    if (exists) {
+      await db.delete(
+        'favorites',
+        where: 'user_id = ? AND lesson_id = ?',
+        whereArgs: [userId, lessonId],
+      );
+    } else {
+      await db.insert('favorites', {
+        'user_id': userId,
+        'lesson_id': lessonId,
+      });
+    }
+  }
+
+  Future<List<Lesson>> getFavoriteLessons(int userId) async {
+    final rows = await (await _db).rawQuery('''
+      SELECT l.*, c.name AS category_name
+      FROM favorites f
+      INNER JOIN lessons l ON l.id = f.lesson_id
+      INNER JOIN categories c ON c.id = l.category_id
+      WHERE f.user_id = ? AND l.is_published = 1
+      ORDER BY l.title
+    ''', [userId]);
+
+    return rows.map(Lesson.fromMap).toList();
+  }
+
+  // ---------------- Student Progress ----------------
+
+  Future<Set<int>> getCompletedLessonIds(int userId) async {
+    final rows = await (await _db).query(
+      'progress',
+      columns: ['lesson_id'],
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
+
+    return rows.map((row) => row['lesson_id'] as int).toSet();
+  }
+
+  Future<bool> isLessonCompleted(int userId, int lessonId) async {
+    final count = Sqflite.firstIntValue(
+      await (await _db).rawQuery('''
+        SELECT COUNT(*) FROM progress
+        WHERE user_id = ? AND lesson_id = ?
+      ''', [userId, lessonId]),
+    ) ?? 0;
+
+    return count > 0;
+  }
+
+  Future<void> markLessonCompleted(int userId, int lessonId) async {
+    await (await _db).insert(
+      'progress',
+      {
+        'user_id': userId,
+        'lesson_id': lessonId,
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
+
+  Future<void> unmarkLessonCompleted(int userId, int lessonId) async {
+    await (await _db).delete(
+      'progress',
+      where: 'user_id = ? AND lesson_id = ?',
+      whereArgs: [userId, lessonId],
+    );
+  }
+
   // ---------------- Quizzes ----------------
 
   Future<List<Quiz>> getQuizzes() async {
