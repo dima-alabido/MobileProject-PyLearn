@@ -3,7 +3,6 @@ import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:path/path.dart';
 import 'package:flutter/foundation.dart';
-
 import '../auth/services/password_service.dart';
 
 class DatabaseHelper {
@@ -30,10 +29,14 @@ class DatabaseHelper {
     );
 
     if (kIsWeb) {
-      return databaseFactoryFfiWeb.openDatabase(fileName, options: options);
+      return databaseFactoryFfiWeb.openDatabase(
+        fileName,
+        options: options,
+      );
     }
 
     final dbPath = await getDatabasesPath();
+
     return openDatabase(
       join(dbPath, fileName),
       version: options.version,
@@ -43,27 +46,37 @@ class DatabaseHelper {
     );
   }
 
-  // New installation: create all tables. The first one is users.
   Future<void> _createDB(Database db, int version) async {
     for (final statement in _schema) {
       await db.execute(statement);
     }
   }
 
-  // Version 1 had only the users table. Safe to run on a partly upgraded file.
-  Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
+  Future<void> _upgradeDB(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
     if (oldVersion < 2) {
       final columns = await db.rawQuery('PRAGMA table_info(users)');
-      final hasActive = columns.any((c) => c['name'] == 'is_active');
+
+      final hasActive = columns.any(
+        (column) => column['name'] == 'is_active',
+      );
+
       if (!hasActive) {
         await db.execute(
-          'ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1 '
-          'CHECK (is_active IN (0,1))',
+          'ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL '
+          'DEFAULT 1 CHECK (is_active IN (0,1))',
         );
       }
+
       for (final statement in _schema.skip(1)) {
         await db.execute(
-          statement.replaceFirst('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS'),
+          statement.replaceFirst(
+            'CREATE TABLE',
+            'CREATE TABLE IF NOT EXISTS',
+          ),
         );
       }
     }
@@ -71,14 +84,8 @@ class DatabaseHelper {
 
   Future<void> _createDefaultAdmins(Database db) async {
     final admins = [
-      {
-        'name': 'Fatimah',
-        'email': 'fatimah@pylearn.com',
-      },
-      {
-        'name': 'Zahra',
-        'email': 'zahra@pylearn.com',
-      },
+      {'name': 'Fatimah', 'email': 'fatimah@pylearn.com'},
+      {'name': 'Zahra', 'email': 'zahra@pylearn.com'},
     ];
 
     for (final admin in admins) {
@@ -86,14 +93,13 @@ class DatabaseHelper {
 
       final existing = await db.query(
         'users',
+        columns: ['id'],
         where: 'email = ?',
         whereArgs: [email],
         limit: 1,
       );
 
-      if (existing.isNotEmpty) {
-        continue;
-      }
+      if (existing.isNotEmpty) continue;
 
       final passwordData =
           await PasswordService.hashPassword('12345678');
@@ -106,6 +112,45 @@ class DatabaseHelper {
         'role': 'admin',
       });
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // User management
+  // ---------------------------------------------------------------------------
+
+  Future<List<Map<String, Object?>>> getUsers({
+    String? role,
+  }) async {
+    final db = await database;
+
+    return db.query(
+      'users',
+      columns: ['id', 'name', 'email', 'role', 'is_active'],
+      where: role == null ? null : 'role = ?',
+      whereArgs: role == null ? null : [role],
+      orderBy: 'name COLLATE NOCASE ASC',
+    );
+  }
+
+  Future<int> getUserCount({String? role}) async {
+    final db = await database;
+
+    final result = await db.rawQuery(
+      role == null
+          ? 'SELECT COUNT(*) AS count FROM users'
+          : 'SELECT COUNT(*) AS count FROM users WHERE role = ?',
+      role == null ? null : [role],
+    );
+
+    return (result.first['count'] as int?) ?? 0;
+  }
+
+  Future<List<Map<String, Object?>>> getStudents() {
+    return getUsers(role: 'student');
+  }
+
+  Future<int> getStudentCount() {
+    return getUserCount(role: 'student');
   }
 
   Future<int> createStudent({
@@ -122,6 +167,7 @@ class DatabaseHelper {
       'password_hash': passwordHash,
       'password_salt': passwordSalt,
       'role': 'student',
+      'is_active': 1,
     });
   }
 
@@ -139,6 +185,7 @@ class DatabaseHelper {
       'password_hash': passwordHash,
       'password_salt': passwordSalt,
       'role': 'admin',
+      'is_active': 1,
     });
   }
 
@@ -155,6 +202,30 @@ class DatabaseHelper {
         'name': name.trim(),
         'email': email.trim().toLowerCase(),
       },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> setUserActive({
+    required int id,
+    required bool active,
+  }) async {
+    final db = await database;
+
+    return db.update(
+      'users',
+      {'is_active': active ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteUser(int id) async {
+    final db = await database;
+
+    return db.delete(
+      'users',
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -177,6 +248,10 @@ class DatabaseHelper {
       whereArgs: [id],
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // Database schema
+  // ---------------------------------------------------------------------------
 
   static const List<String> _schema = [
     '''
@@ -283,3 +358,7 @@ class DatabaseHelper {
     ''',
   ];
 }
+
+
+
+

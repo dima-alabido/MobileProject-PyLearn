@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../admin_content/common.dart';
 import '../admin_content/content_repository.dart';
 import '../admin_content/lessons_pages.dart';
 import '../admin_content/quizzes_pages.dart';
+import '../database/database_helper.dart';
 
 class AdminDashboard extends StatefulWidget {
   final String adminName;
@@ -23,6 +25,9 @@ class AdminDashboard extends StatefulWidget {
 
 class _AdminDashboardState extends State<AdminDashboard> {
   int selectedIndex = 0;
+
+  late Future<({int users, int lessons, int quizzes})>
+      _dashboardCountsFuture;
 
   final List<String> pageTitles = [
     'الرئيسية',
@@ -40,6 +45,42 @@ class _AdminDashboardState extends State<AdminDashboard> {
     Icons.people_alt_rounded,
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _dashboardCountsFuture = _loadDashboardCounts();
+  }
+
+  // Load dashboard statistics from the database.
+  Future<({int users, int lessons, int quizzes})>
+      _loadDashboardCounts() async {
+    final studentCount =
+        await DatabaseHelper.instance.getStudentCount();
+
+    final contentCounts = await ContentRepository().getCounts();
+
+    return (
+      users: studentCount,
+      lessons: (contentCounts.lessons as num).toInt(),
+      quizzes: (contentCounts.quizzes as num).toInt(),
+    );
+  }
+
+  // Refresh dashboard statistics.
+  Future<void> _refreshDashboardCounts() async {
+    if (!mounted) return;
+
+    setState(() {
+      _dashboardCountsFuture = _loadDashboardCounts();
+    });
+
+    try {
+      await _dashboardCountsFuture;
+    } catch (_) {
+      // FutureBuilder displays the error state.
+    }
+  }
+
   Future<void> _logout() async {
     final shouldLogout = await showDialog<bool>(
       context: context,
@@ -50,11 +91,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () =>
+                Navigator.pop(dialogContext, false),
             child: const Text('إلغاء'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () =>
+                Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF3989E8),
               foregroundColor: Colors.white,
@@ -69,7 +112,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (_) => const WelcomePage(),
+        builder: (_) => WelcomePage(),
       ),
       (route) => false,
     );
@@ -152,10 +195,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
             children: [
               _buildHomePage(),
               selectedIndex == 1
-                  ? const PyScope(child: ManageLessonsPage(embedded: true))
+                  ? PyScope(
+                      child: ManageLessonsPage(embedded: true),
+                    )
                   : const SizedBox.shrink(),
               selectedIndex == 2
-                  ? const PyScope(child: ManageQuizzesPage(embedded: true))
+                  ? PyScope(
+                      child: ManageQuizzesPage(embedded: true),
+                    )
                   : const SizedBox.shrink(),
               const ReportsPage(),
               const UsersPage(),
@@ -168,10 +215,15 @@ class _AdminDashboardState extends State<AdminDashboard> {
             setState(() {
               selectedIndex = index;
             });
+
+            if (index == 0) {
+              _refreshDashboardCounts();
+            }
           },
           backgroundColor: Colors.white,
           indicatorColor: const Color(0xFFDCEBFC),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          labelBehavior:
+              NavigationDestinationLabelBehavior.alwaysShow,
           destinations: List.generate(
             pageTitles.length,
             (index) => NavigationDestination(
@@ -201,13 +253,26 @@ class _AdminDashboardState extends State<AdminDashboard> {
             ),
           ),
           const SizedBox(height: 26),
-          const Text(
-            'لوحة التحكم',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1D3557),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'لوحة التحكم',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1D3557),
+                ),
+              ),
+              IconButton(
+                tooltip: 'تحديث الإحصائيات',
+                onPressed: _refreshDashboardCounts,
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  color: Color(0xFF3989E8),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           _buildStats(),
@@ -235,33 +300,21 @@ class _AdminDashboardState extends State<AdminDashboard> {
             title: 'إدارة المستخدمين',
             icon: Icons.people_alt_rounded,
             color: const Color(0xFF3989E8),
-            onTap: () {
-              setState(() {
-                selectedIndex = 4;
-              });
-            },
+            onTap: () => _openPage(4),
           ),
           const SizedBox(height: 12),
           _buildQuickAction(
             title: 'إدارة الدروس',
             icon: Icons.menu_book_rounded,
             color: const Color(0xFF27A88A),
-            onTap: () {
-              setState(() {
-                selectedIndex = 1;
-              });
-            },
+            onTap: () => _openPage(1),
           ),
           const SizedBox(height: 12),
           _buildQuickAction(
             title: 'إدارة الاختبارات',
             icon: Icons.quiz_rounded,
             color: const Color(0xFF9270DB),
-            onTap: () {
-              setState(() {
-                selectedIndex = 2;
-              });
-            },
+            onTap: () => _openPage(2),
           ),
           const SizedBox(height: 16),
         ],
@@ -269,31 +322,39 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  // Statistics read from SQLite
+  // Display statistics from SQLite.
   Widget _buildStats() {
-    return FutureBuilder<({int users, int lessons, int quizzes})>(
-      future: ContentRepository().getCounts(),
+    return FutureBuilder<
+        ({int users, int lessons, int quizzes})>(
+      future: _dashboardCountsFuture,
       builder: (context, snapshot) {
         final counts = snapshot.data;
+
         return Column(
           children: [
             _buildStatCard(
               title: 'إجمالي المستخدمين',
-              value: counts?.users.toString() ?? '…',
+              value: snapshot.hasError
+                  ? '—'
+                  : (counts?.users.toString() ?? '…'),
               icon: Icons.people_alt_rounded,
               color: const Color(0xFF3989E8),
             ),
             const SizedBox(height: 14),
             _buildStatCard(
               title: 'إجمالي الدروس',
-              value: counts?.lessons.toString() ?? '…',
+              value: snapshot.hasError
+                  ? '—'
+                  : (counts?.lessons.toString() ?? '…'),
               icon: Icons.menu_book_rounded,
               color: const Color(0xFF27A88A),
             ),
             const SizedBox(height: 14),
             _buildStatCard(
               title: 'إجمالي الاختبارات',
-              value: counts?.quizzes.toString() ?? '…',
+              value: snapshot.hasError
+                  ? '—'
+                  : (counts?.quizzes.toString() ?? '…'),
               icon: Icons.quiz_rounded,
               color: const Color(0xFF9270DB),
             ),
@@ -301,6 +362,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
         );
       },
     );
+  }
+
+  void _openPage(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
   }
 
   Widget _buildStatCard({
@@ -399,3 +466,5 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 }
+
+

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../database/database_helper.dart';
 
 const Color _blue = Color(0xFF3989E8);
 const Color _navy = Color(0xFF1D3557);
@@ -18,17 +19,29 @@ class _UsersPageState extends State<UsersPage> {
 
   String _selectedFilter = 'الكل';
   String _sortOrder = 'أ-ي';
+  late Future<List<ManagedUser>> _usersFuture;
 
-  final List<ManagedUser> _allUsers = [
-    ManagedUser('1', 'سارة أحمد', 'sara@example.com', true),
-    ManagedUser('2', 'محمد علي', 'mohammed@example.com', true),
-    ManagedUser('3', 'نورة خالد', 'noura@example.com', false),
-    ManagedUser('4', 'فاطمة عبدالله', 'fatimah@example.com', true),
-    ManagedUser('5', 'عبدالرحمن سالم', 'abdulrahman@example.com', true),
-    ManagedUser('6', 'ريم محمد', 'reem@example.com', false),
-    ManagedUser('7', 'لينا يوسف', 'lina@example.com', true),
-    ManagedUser('8', 'خالد حسن', 'khalid@example.com', true),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _usersFuture = _loadUsers();
+  }
+
+  Future<List<ManagedUser>> _loadUsers() async {
+    final rows = await DatabaseHelper.instance.getStudents();
+    return rows.map(ManagedUser.fromMap).toList();
+  }
+
+  Future<void> _refreshUsers() async {
+    setState(() {
+      _usersFuture = _loadUsers();
+    });
+    try {
+      await _usersFuture;
+    } catch (_) {
+      // The FutureBuilder below displays the load error.
+    }
+  }
 
   @override
   void dispose() {
@@ -36,14 +49,14 @@ class _UsersPageState extends State<UsersPage> {
     super.dispose();
   }
 
-  List<ManagedUser> get _filteredUsers {
+  List<ManagedUser> _filteredUsers(List<ManagedUser> allUsers) {
     final query = _searchController.text.trim().toLowerCase();
 
-    final users = _allUsers.where((user) {
-      final matchesSearch = user.name.toLowerCase().contains(query);
+    final users = allUsers.where((user) {
+      final matchesSearch = user.name.toLowerCase().contains(query) ||
+          user.email.toLowerCase().contains(query);
 
-      final matchesFilter =
-          _selectedFilter == 'الكل' ||
+      final matchesFilter = _selectedFilter == 'الكل' ||
           (_selectedFilter == 'نشط' && user.active) ||
           (_selectedFilter == 'غير نشط' && !user.active);
 
@@ -52,8 +65,8 @@ class _UsersPageState extends State<UsersPage> {
 
     users.sort((a, b) {
       return _sortOrder == 'أ-ي'
-          ? a.name.compareTo(b.name)
-          : b.name.compareTo(a.name);
+          ? a.name.toLowerCase().compareTo(b.name.toLowerCase())
+          : b.name.toLowerCase().compareTo(a.name.toLowerCase());
     });
 
     return users;
@@ -84,18 +97,14 @@ class _UsersPageState extends State<UsersPage> {
             ),
             actions: [
               TextButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop(false);
-                },
+                onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: const Text(
                   'إلغاء',
                   style: TextStyle(color: _navy, fontWeight: FontWeight.w600),
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop(true);
-                },
+                onPressed: () => Navigator.of(dialogContext).pop(true),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
                 label: const Text('حذف'),
                 style: ElevatedButton.styleFrom(
@@ -113,15 +122,42 @@ class _UsersPageState extends State<UsersPage> {
       },
     );
 
-    if (confirmed == true && mounted) {
-      setState(() {
-        _allUsers.removeWhere((item) => item.id == user.id);
-      });
+    if (confirmed != true || !mounted) return;
 
+    try {
+      final deleted = await DatabaseHelper.instance.deleteUser(
+        int.parse(user.id),
+      );
+
+      if (!mounted) return;
+
+      if (deleted > 0) {
+        setState(() {
+          _usersFuture = _loadUsers();
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم حذف المستخدم ${user.name}'),
+            backgroundColor: _navy,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('لم يتم العثور على المستخدم في قاعدة البيانات'),
+            backgroundColor: _red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم حذف المستخدم ${user.name}'),
-          backgroundColor: _navy,
+          content: Text('تعذر حذف المستخدم: $error'),
+          backgroundColor: _red,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -130,8 +166,6 @@ class _UsersPageState extends State<UsersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final users = _filteredUsers;
-
     return Container(
       color: _background,
       child: Padding(
@@ -148,40 +182,86 @@ class _UsersPageState extends State<UsersPage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 18),
-
             _buildSearchField(),
-
             const SizedBox(height: 12),
-
             _buildFilters(),
-
             const SizedBox(height: 14),
+            Expanded(
+              child: FutureBuilder<List<ManagedUser>>(
+                future: _usersFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-            // Blue user icon and total matching results.
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.people_alt_rounded, color: _blue, size: 21),
-                  const SizedBox(width: 7),
-                  Text(
-                    '${users.length}',
-                    style: const TextStyle(
-                      color: _blue,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.error_outline,
+                                color: _red, size: 34),
+                            const SizedBox(height: 10),
+                            const Text(
+                              'تعذر تحميل المستخدمين من قاعدة البيانات',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: _navy),
+                            ),
+                            const SizedBox(height: 10),
+                            ElevatedButton.icon(
+                              onPressed: _refreshUsers,
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('إعادة المحاولة'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  final allUsers = snapshot.data ?? <ManagedUser>[];
+                  final users = _filteredUsers(allUsers);
+
+                  return Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.people_alt_rounded,
+                                color: _blue, size: 21),
+                            const SizedBox(width: 7),
+                            Text(
+                              '${users.length}',
+                              style: const TextStyle(
+                                color: _blue,
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton(
+                              tooltip: 'تحديث القائمة',
+                              onPressed: _refreshUsers,
+                              icon: const Icon(Icons.refresh_rounded,
+                                  color: _blue, size: 20),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(child: _buildUsersTable(users)),
+                    ],
+                  );
+                },
               ),
             ),
-
-            const SizedBox(height: 10),
-
-            Expanded(child: _buildUsersTable(users)),
           ],
         ),
       ),
@@ -194,7 +274,7 @@ class _UsersPageState extends State<UsersPage> {
       onChanged: (_) => setState(() {}),
       textDirection: TextDirection.rtl,
       decoration: InputDecoration(
-        hintText: 'ابحث بالاسم',
+        hintText: 'ابحث بالاسم أو البريد الإلكتروني',
         hintStyle: const TextStyle(color: Color(0xFF9AA5B5), fontSize: 13),
         prefixIcon: const Icon(Icons.search_rounded, color: _blue),
         filled: true,
@@ -247,8 +327,6 @@ class _UsersPageState extends State<UsersPage> {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-
-        // Name sorting dropdown.
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
@@ -306,21 +384,17 @@ class _UsersPageState extends State<UsersPage> {
                 : ListView.separated(
                     padding: EdgeInsets.zero,
                     itemCount: users.length,
-                    itemBuilder: (context, index) {
-                      return SizedBox(
-                        height: 66,
-                        child: _buildUserRow(users[index]),
-                      );
-                    },
-                    separatorBuilder: (context, index) {
-                      return const Divider(
-                        height: 1,
-                        thickness: 1,
-                        indent: 12,
-                        endIndent: 12,
-                        color: Color(0xFFF0F3F7),
-                      );
-                    },
+                    itemBuilder: (context, index) => SizedBox(
+                      height: 66,
+                      child: _buildUserRow(users[index]),
+                    ),
+                    separatorBuilder: (context, index) => const Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 12,
+                      endIndent: 12,
+                      color: Color(0xFFF0F3F7),
+                    ),
                   ),
           ),
         ],
@@ -335,7 +409,6 @@ class _UsersPageState extends State<UsersPage> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: const Row(
         children: [
-          // Name on the right.
           Expanded(
             flex: 4,
             child: Text(
@@ -348,10 +421,7 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ),
           ),
-
           SizedBox(width: 8),
-
-          // Email in the middle.
           Expanded(
             flex: 5,
             child: Text(
@@ -364,8 +434,6 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ),
           ),
-
-          // Status on the left.
           SizedBox(
             width: 70,
             child: Text(
@@ -378,8 +446,6 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ),
           ),
-
-          // Space for the delete button.
           SizedBox(width: 34),
         ],
       ),
@@ -391,7 +457,6 @@ class _UsersPageState extends State<UsersPage> {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
-          // Avatar and name on the right.
           Expanded(
             flex: 4,
             child: Row(
@@ -425,10 +490,7 @@ class _UsersPageState extends State<UsersPage> {
               ],
             ),
           ),
-
           const SizedBox(width: 8),
-
-          // Email in the middle.
           Expanded(
             flex: 5,
             child: Padding(
@@ -438,12 +500,13 @@ class _UsersPageState extends State<UsersPage> {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF647187), fontSize: 10),
+                style: const TextStyle(
+                  color: Color(0xFF647187),
+                  fontSize: 10,
+                ),
               ),
             ),
           ),
-
-          // Status on the left.
           SizedBox(
             width: 70,
             child: Center(
@@ -466,8 +529,6 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ),
           ),
-
-          // Delete button on the far left.
           SizedBox(
             width: 34,
             child: IconButton(
@@ -494,5 +555,19 @@ class ManagedUser {
   final String email;
   final bool active;
 
-  const ManagedUser(this.id, this.name, this.email, this.active);
+  const ManagedUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.active,
+  });
+
+  factory ManagedUser.fromMap(Map<String, Object?> row) {
+    return ManagedUser(
+      id: row['id'].toString(),
+      name: (row['name'] as String?) ?? '',
+      email: (row['email'] as String?) ?? '',
+      active: (row['is_active'] as int? ?? 1) == 1,
+    );
+  }
 }
