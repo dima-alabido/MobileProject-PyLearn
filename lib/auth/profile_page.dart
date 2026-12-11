@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import 'edit_profile_page.dart';
@@ -28,7 +29,9 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _editProfile() async {
     final updatedUser = await Navigator.push<Map<String, Object?>>(
       context,
-      MaterialPageRoute(builder: (_) => EditProfilePage(user: currentUser)),
+      MaterialPageRoute(
+        builder: (_) => EditProfilePage(user: currentUser),
+      ),
     );
 
     if (updatedUser != null && mounted) {
@@ -36,6 +39,39 @@ class _ProfilePageState extends State<ProfilePage> {
         currentUser = updatedUser;
       });
     }
+  }
+
+  Future<void> _logout() async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تسجيل الخروج'),
+        content: const Text('هل أنت متأكد أنك تريد تسجيل الخروج؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'تسجيل الخروج',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogout != true || !mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const WelcomePage(),
+      ),
+      (route) => false,
+    );
   }
 
   @override
@@ -53,7 +89,10 @@ class _ProfilePageState extends State<ProfilePage> {
         appBar: AppBar(
           title: const Text(
             'الملف الشخصي',
-            style: TextStyle(color: navy, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           backgroundColor: const Color(0xFFF7F9FC),
           elevation: 0,
@@ -68,7 +107,11 @@ class _ProfilePageState extends State<ProfilePage> {
                 const CircleAvatar(
                   radius: 55,
                   backgroundColor: Color(0xFFE5F0FF),
-                  child: Icon(Icons.person_rounded, size: 65, color: blue),
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 65,
+                    color: blue,
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -87,7 +130,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 Text(
                   email,
                   textDirection: TextDirection.ltr,
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 14,
+                  ),
                 ),
 
                 const SizedBox(height: 12),
@@ -103,7 +149,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   child: const Text(
                     'طالب',
-                    style: TextStyle(color: blue, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: blue,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
 
@@ -122,7 +171,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ChangePasswordPage(user: currentUser),
+                        builder: (_) => ChangePasswordPage(
+                          user: currentUser,
+                        ),
                       ),
                     );
                   },
@@ -134,7 +185,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      MaterialPageRoute(
+                        builder: (_) => SettingsPage(
+                          user: currentUser,
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -159,13 +214,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   title: 'تسجيل الخروج',
                   iconColor: Colors.red,
                   titleColor: Colors.red,
-                  onTap: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const WelcomePage()),
-                      (route) => false,
-                    );
-                  },
+                  onTap: _logout,
                 ),
               ],
             ),
@@ -188,13 +237,18 @@ class _ProfilePageState extends State<ProfilePage> {
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFE8EDF4)),
+        side: const BorderSide(
+          color: Color(0xFFE8EDF4),
+        ),
       ),
       child: ListTile(
         leading: Icon(icon, color: iconColor),
         title: Text(
           title,
-          style: TextStyle(color: titleColor, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: titleColor,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         trailing: const Icon(
           Icons.arrow_forward_ios,
@@ -206,3 +260,4 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
+

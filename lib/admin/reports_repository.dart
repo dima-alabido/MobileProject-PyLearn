@@ -1,6 +1,3 @@
-
-
-
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
@@ -17,14 +14,21 @@ class ReportSummary {
   final int activeUsers;
   final int totalLessons;
   final int totalQuizzes;
-  final int completedLessons;
+
+  final int totalLessonCompletions;
+  final String? mostCompletedLesson;
+  final int mostCompletedLessonCount;
+  final double lessonCompletionRate;
 
   const ReportSummary({
     required this.totalUsers,
     required this.activeUsers,
     required this.totalLessons,
     required this.totalQuizzes,
-    required this.completedLessons,
+    required this.totalLessonCompletions,
+    required this.mostCompletedLesson,
+    required this.mostCompletedLessonCount,
+    required this.lessonCompletionRate,
   });
 }
 
@@ -55,7 +59,6 @@ class ActivityPoint {
 class ReportsRepository {
   Future<Database> get _db => DatabaseHelper.instance.database;
 
-  // Converts a date to YYYY-MM-DD.
   String _dateString(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -64,45 +67,47 @@ class ReportsRepository {
     return '$year-$month-$day';
   }
 
-  // Gets the starting date for the selected period.
-  DateTime _startDate(ReportPeriod period) {
+  DateTime _today() {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  DateTime _startDate(ReportPeriod period) {
+    final today = _today();
 
     switch (period) {
       case ReportPeriod.today:
         return today;
-
       case ReportPeriod.last7Days:
         return today.subtract(const Duration(days: 6));
-
       case ReportPeriod.last30Days:
         return today.subtract(const Duration(days: 29));
-
       case ReportPeriod.allTime:
         return today;
     }
   }
 
-  // Creates the SQL date condition.
+  /// Adds a bounded date range for recent periods.
+  /// All-time queries intentionally have no date restriction.
   String _dateCondition(String column, ReportPeriod period) {
     if (period == ReportPeriod.allTime) {
       return '';
     }
 
-    return ' AND date($column) >= date(?)';
+    return ' AND date($column) >= date(?) AND date($column) <= date(?)';
   }
 
-  // Provides the date arguments for SQL queries.
   List<Object?> _dateArguments(ReportPeriod period) {
     if (period == ReportPeriod.allTime) {
       return [];
     }
 
-    return [_dateString(_startDate(period))];
+    return [
+      _dateString(_startDate(period)),
+      _dateString(_today()),
+    ];
   }
 
-  // Executes a COUNT query.
   Future<int> _count(
     String sql, [
     List<Object?> args = const [],
@@ -113,57 +118,82 @@ class ReportsRepository {
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
-  // Overall and period-based summary.
+  // Overall totals and lesson statistics for the selected period.
+  // User, lesson, and quiz totals remain overall totals.
   Future<ReportSummary> getSummary({
     ReportPeriod period = ReportPeriod.last30Days,
   }) async {
     final db = await _db;
 
-    // Overall number of student accounts.
     final totalUsers = await _count(
       "SELECT COUNT(*) FROM users WHERE role = 'student'",
     );
 
-    // Overall number of active student accounts.
     final activeUsers = await _count(
       "SELECT COUNT(*) FROM users "
       "WHERE role = 'student' AND is_active = 1",
     );
 
-    // Overall number of lessons.
     final totalLessons = await _count(
       'SELECT COUNT(*) FROM lessons',
     );
 
-    // Overall number of quizzes.
     final totalQuizzes = await _count(
       'SELECT COUNT(*) FROM quizzes',
     );
 
-    // Completed lessons within the selected period.
-    final completedLessons = Sqflite.firstIntValue(
-          await db.rawQuery(
-            '''
-            SELECT COUNT(*)
-            FROM progress
-            WHERE 1 = 1
-            ${_dateCondition('completed_at', period)}
-            ''',
-            _dateArguments(period),
-          ),
-        ) ??
-        0;
+    final totalLessonCompletions = await _count(
+      '''
+      SELECT COUNT(*)
+      FROM progress
+      WHERE 1 = 1
+      ${_dateCondition('completed_at', period)}
+      ''',
+      _dateArguments(period),
+    );
+
+    final mostCompletedRows = await db.rawQuery(
+      '''
+      SELECT
+        l.title AS lesson_title,
+        COUNT(*) AS completion_count
+      FROM progress p
+      INNER JOIN lessons l ON l.id = p.lesson_id
+      WHERE 1 = 1
+      ${_dateCondition('p.completed_at', period)}
+      GROUP BY p.lesson_id, l.title
+      ORDER BY completion_count DESC, l.title COLLATE NOCASE ASC
+      LIMIT 1
+      ''',
+      _dateArguments(period),
+    );
+
+    final mostCompletedLesson = mostCompletedRows.isEmpty
+        ? null
+        : mostCompletedRows.first['lesson_title'] as String?;
+
+    final mostCompletedLessonCount = mostCompletedRows.isEmpty
+        ? 0
+        : (mostCompletedRows.first['completion_count'] as num).toInt();
+
+    final possibleCompletions = totalUsers * totalLessons;
+    final lessonCompletionRate = possibleCompletions == 0
+        ? 0.0
+        : (totalLessonCompletions / possibleCompletions) * 100.0;
 
     return ReportSummary(
       totalUsers: totalUsers,
       activeUsers: activeUsers,
       totalLessons: totalLessons,
       totalQuizzes: totalQuizzes,
-      completedLessons: completedLessons,
+      totalLessonCompletions: totalLessonCompletions,
+      mostCompletedLesson: mostCompletedLesson,
+      mostCompletedLessonCount: mostCompletedLessonCount,
+      lessonCompletionRate: lessonCompletionRate,
     );
   }
 
-  // Quiz performance within the selected period.
+  // Quiz performance during the selected period.
   Future<QuizPerformance> getQuizPerformance({
     ReportPeriod period = ReportPeriod.last30Days,
   }) async {
@@ -173,22 +203,9 @@ class ReportsRepository {
       '''
       SELECT
         COUNT(*) AS attempts,
-
-        COALESCE(
-          AVG(score * 100.0 / total),
-          0
-        ) AS average_score,
-
-        COALESCE(
-          MAX(score * 100.0 / total),
-          0
-        ) AS highest_score,
-
-        COALESCE(
-          MIN(score * 100.0 / total),
-          0
-        ) AS lowest_score
-
+        COALESCE(AVG(score * 100.0 / total), 0) AS average_score,
+        COALESCE(MAX(score * 100.0 / total), 0) AS highest_score,
+        COALESCE(MIN(score * 100.0 / total), 0) AS lowest_score
       FROM results
       WHERE total > 0
       ${_dateCondition('taken_at', period)}
@@ -200,12 +217,9 @@ class ReportsRepository {
 
     return QuizPerformance(
       attempts: (row['attempts'] as num?)?.toInt() ?? 0,
-      averageScore:
-          (row['average_score'] as num?)?.toDouble() ?? 0,
-      highestScore:
-          (row['highest_score'] as num?)?.toDouble() ?? 0,
-      lowestScore:
-          (row['lowest_score'] as num?)?.toDouble() ?? 0,
+      averageScore: (row['average_score'] as num?)?.toDouble() ?? 0,
+      highestScore: (row['highest_score'] as num?)?.toDouble() ?? 0,
+      lowestScore: (row['lowest_score'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -232,29 +246,25 @@ class ReportsRepository {
     final earliestDate = result.first['earliest_date'] as String?;
 
     if (earliestDate == null) {
-      final now = DateTime.now();
-      return DateTime(now.year, now.month, now.day);
+      return _today();
     }
 
     return DateTime.parse(earliestDate);
   }
 
-  // User activity within the selected period.
-  // Activity includes quiz attempts and completed lessons.
+  // Activity includes quiz attempts and lesson completions.
   Future<List<ActivityPoint>> getActivity({
     ReportPeriod period = ReportPeriod.last30Days,
   }) async {
     final db = await _db;
+    final today = _today();
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    // Use the earliest recorded activity for All Time.
     final start = period == ReportPeriod.allTime
         ? await _getEarliestActivityDate(db)
         : _startDate(period);
 
     final startString = _dateString(start);
+    final todayString = _dateString(today);
 
     final rows = await db.rawQuery(
       '''
@@ -267,6 +277,7 @@ class ReportsRepository {
           COUNT(*) AS activity_count
         FROM results
         WHERE date(taken_at) >= date(?)
+          AND date(taken_at) <= date(?)
         GROUP BY date(taken_at)
 
         UNION ALL
@@ -276,29 +287,26 @@ class ReportsRepository {
           COUNT(*) AS activity_count
         FROM progress
         WHERE date(completed_at) >= date(?)
+          AND date(completed_at) <= date(?)
         GROUP BY date(completed_at)
       )
       GROUP BY activity_date
       ORDER BY activity_date
       ''',
-      [startString, startString],
+      [startString, todayString, startString, todayString],
     );
 
-    // Store activity counts by date.
     final counts = <String, int>{};
 
     for (final row in rows) {
       final date = row['activity_date'] as String?;
 
       if (date != null) {
-        counts[date] =
-            (row['total'] as num?)?.toInt() ?? 0;
+        counts[date] = (row['total'] as num?)?.toInt() ?? 0;
       }
     }
 
-    // Build chart points, including days with zero activity.
     final points = <ActivityPoint>[];
-
     var current = start;
 
     while (!current.isAfter(today)) {
@@ -317,4 +325,5 @@ class ReportsRepository {
     return points;
   }
 }
+
 

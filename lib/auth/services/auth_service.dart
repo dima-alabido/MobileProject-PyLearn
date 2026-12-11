@@ -1,3 +1,5 @@
+
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../database/database_helper.dart';
@@ -29,7 +31,7 @@ class AuthService {
     }
   }
 
-  // Log in an existing user.
+  // Log in an existing active user.
   Future<Map<String, Object?>?> login({
     required String email,
     required String password,
@@ -47,7 +49,13 @@ class AuthService {
 
     final user = results.first;
 
-    final isPasswordCorrect = await PasswordService.verifyPassword(
+    // Reject deactivated accounts.
+    if ((user['is_active'] as int? ?? 1) == 0) {
+      return null;
+    }
+
+    final isPasswordCorrect =
+        await PasswordService.verifyPassword(
       password: password,
       storedHash: user['password_hash'] as String,
       storedSalt: user['password_salt'] as String,
@@ -55,7 +63,7 @@ class AuthService {
 
     if (!isPasswordCorrect) return null;
 
-    // Return user information without the password hash or salt.
+    // Never return the password hash or salt.
     return {
       'id': user['id'],
       'name': user['name'],

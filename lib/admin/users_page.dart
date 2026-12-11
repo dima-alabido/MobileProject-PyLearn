@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import '../database/database_helper.dart';
 
@@ -15,10 +16,12 @@ class UsersPage extends StatefulWidget {
 }
 
 class _UsersPageState extends State<UsersPage> {
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController =
+      TextEditingController();
 
   String _selectedFilter = 'الكل';
   String _sortOrder = 'أ-ي';
+
   late Future<List<ManagedUser>> _usersFuture;
 
   @override
@@ -33,13 +36,16 @@ class _UsersPageState extends State<UsersPage> {
   }
 
   Future<void> _refreshUsers() async {
+    if (!mounted) return;
+
     setState(() {
       _usersFuture = _loadUsers();
     });
+
     try {
       await _usersFuture;
     } catch (_) {
-      // The FutureBuilder below displays the load error.
+      // FutureBuilder displays the load error.
     }
   }
 
@@ -53,7 +59,8 @@ class _UsersPageState extends State<UsersPage> {
     final query = _searchController.text.trim().toLowerCase();
 
     final users = allUsers.where((user) {
-      final matchesSearch = user.name.toLowerCase().contains(query) ||
+      final matchesSearch =
+          user.name.toLowerCase().contains(query) ||
           user.email.toLowerCase().contains(query);
 
       final matchesFilter = _selectedFilter == 'الكل' ||
@@ -72,7 +79,9 @@ class _UsersPageState extends State<UsersPage> {
     return users;
   }
 
-  Future<void> _confirmDelete(ManagedUser user) async {
+  Future<void> _confirmDeactivate(ManagedUser user) async {
+    if (!user.active) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -84,7 +93,7 @@ class _UsersPageState extends State<UsersPage> {
               borderRadius: BorderRadius.circular(18),
             ),
             title: const Text(
-              'حذف المستخدم',
+              'تعطيل المستخدم',
               style: TextStyle(
                 color: _navy,
                 fontWeight: FontWeight.bold,
@@ -92,21 +101,33 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ),
             content: Text(
-              'هل أنت متأكد من حذف المستخدم "${user.name}"؟',
-              style: const TextStyle(color: Color(0xFF647187), fontSize: 14),
+              'هل أنت متأكد من تعطيل حساب المستخدم "${user.name}"؟ '
+              'لن يتمكن المستخدم من تسجيل الدخول، وستبقى بياناته محفوظة.',
+              style: const TextStyle(
+                color: Color(0xFF647187),
+                fontSize: 14,
+              ),
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(false),
                 child: const Text(
                   'إلغاء',
-                  style: TextStyle(color: _navy, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: _navy,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: const Text('حذف'),
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(true),
+                icon: const Icon(
+                  Icons.person_off_outlined,
+                  size: 18,
+                ),
+                label: const Text('تعطيل الحساب'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _red,
                   foregroundColor: Colors.white,
@@ -125,20 +146,21 @@ class _UsersPageState extends State<UsersPage> {
     if (confirmed != true || !mounted) return;
 
     try {
-      final deleted = await DatabaseHelper.instance.deleteUser(
-        int.parse(user.id),
+      final updatedRows = await DatabaseHelper.instance.setUserActive(
+        id: int.parse(user.id),
+        active: false,
       );
 
       if (!mounted) return;
 
-      if (deleted > 0) {
-        setState(() {
-          _usersFuture = _loadUsers();
-        });
+      if (updatedRows > 0) {
+        await _refreshUsers();
+
+        if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('تم حذف المستخدم ${user.name}'),
+            content: Text('تم تعطيل حساب المستخدم ${user.name}'),
             backgroundColor: _navy,
             behavior: SnackBarBehavior.floating,
           ),
@@ -146,7 +168,9 @@ class _UsersPageState extends State<UsersPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('لم يتم العثور على المستخدم في قاعدة البيانات'),
+            content: Text(
+              'لم يتم العثور على المستخدم في قاعدة البيانات',
+            ),
             backgroundColor: _red,
             behavior: SnackBarBehavior.floating,
           ),
@@ -154,9 +178,10 @@ class _UsersPageState extends State<UsersPage> {
       }
     } catch (error) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تعذر حذف المستخدم: $error'),
+          content: Text('تعذر تعطيل المستخدم: $error'),
           backgroundColor: _red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -191,9 +216,12 @@ class _UsersPageState extends State<UsersPage> {
               child: FutureBuilder<List<ManagedUser>>(
                 future: _usersFuture,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting &&
+                  if (snapshot.connectionState ==
+                          ConnectionState.waiting &&
                       !snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
                   }
 
                   if (snapshot.hasError) {
@@ -203,8 +231,11 @@ class _UsersPageState extends State<UsersPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.error_outline,
-                                color: _red, size: 34),
+                            const Icon(
+                              Icons.error_outline,
+                              color: _red,
+                              size: 34,
+                            ),
                             const SizedBox(height: 10),
                             const Text(
                               'تعذر تحميل المستخدمين من قاعدة البيانات',
@@ -223,40 +254,51 @@ class _UsersPageState extends State<UsersPage> {
                     );
                   }
 
-                  final allUsers = snapshot.data ?? <ManagedUser>[];
+                  final allUsers =
+                      snapshot.data ?? <ManagedUser>[];
                   final users = _filteredUsers(allUsers);
 
                   return Column(
                     children: [
                       Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: Alignment.centerRight,
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.people_alt_rounded,
-                                color: _blue, size: 21),
+                            const Icon(
+                              Icons.people_alt_rounded,
+                              color: _blue,
+                              size: 21,
+                            ),
                             const SizedBox(width: 7),
-                            Text(
-                              '${users.length}',
-                              style: const TextStyle(
-                                color: _blue,
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
+                            Expanded(
+                              child: Text(
+                                users.length == allUsers.length
+                                    ? 'إجمالي الطلاب: ${allUsers.length}'
+                                    : 'المعروض: ${users.length} من ${allUsers.length} طالب',
+                                style: const TextStyle(
+                                  color: _blue,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 8),
                             IconButton(
                               tooltip: 'تحديث القائمة',
                               onPressed: _refreshUsers,
-                              icon: const Icon(Icons.refresh_rounded,
-                                  color: _blue, size: 20),
+                              icon: const Icon(
+                                Icons.refresh_rounded,
+                                color: _blue,
+                                size: 20,
+                              ),
                               visualDensity: VisualDensity.compact,
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Expanded(child: _buildUsersTable(users)),
+                      Expanded(
+                        child: _buildUsersTable(users),
+                      ),
                     ],
                   );
                 },
@@ -275,18 +317,28 @@ class _UsersPageState extends State<UsersPage> {
       textDirection: TextDirection.rtl,
       decoration: InputDecoration(
         hintText: 'ابحث بالاسم أو البريد الإلكتروني',
-        hintStyle: const TextStyle(color: Color(0xFF9AA5B5), fontSize: 13),
-        prefixIcon: const Icon(Icons.search_rounded, color: _blue),
+        hintStyle: const TextStyle(
+          color: Color(0xFF9AA5B5),
+          fontSize: 13,
+        ),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          color: _blue,
+        ),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Color(0xFFE4EAF2)),
+          borderSide: const BorderSide(
+            color: Color(0xFFE4EAF2),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Color(0xFFE4EAF2)),
+          borderSide: const BorderSide(
+            color: Color(0xFFE4EAF2),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
@@ -331,21 +383,33 @@ class _UsersPageState extends State<UsersPage> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: Colors.white,
-            border: Border.all(color: const Color(0xFFE4EAF2)),
+            border: Border.all(
+              color: const Color(0xFFE4EAF2),
+            ),
             borderRadius: BorderRadius.circular(10),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _sortOrder,
-              icon: const Icon(Icons.sort_rounded, color: _navy, size: 18),
+              icon: const Icon(
+                Icons.sort_rounded,
+                color: _navy,
+                size: 18,
+              ),
               style: const TextStyle(
                 color: _navy,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
               items: const [
-                DropdownMenuItem(value: 'أ-ي', child: Text('الاسم: أ - ي')),
-                DropdownMenuItem(value: 'ي-أ', child: Text('الاسم: ي - أ')),
+                DropdownMenuItem(
+                  value: 'أ-ي',
+                  child: Text('الاسم: أ - ي'),
+                ),
+                DropdownMenuItem(
+                  value: 'ي-أ',
+                  child: Text('الاسم: ي - أ'),
+                ),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -366,19 +430,27 @@ class _UsersPageState extends State<UsersPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE4EAF2)),
+        border: Border.all(
+          color: const Color(0xFFE4EAF2),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           _buildTableHeader(),
-          const Divider(height: 1, color: Color(0xFFE8EDF4)),
+          const Divider(
+            height: 1,
+            color: Color(0xFFE8EDF4),
+          ),
           Expanded(
             child: users.isEmpty
                 ? const Center(
                     child: Text(
                       'لا توجد نتائج',
-                      style: TextStyle(color: Color(0xFF788398), fontSize: 14),
+                      style: TextStyle(
+                        color: Color(0xFF788398),
+                        fontSize: 14,
+                      ),
                     ),
                   )
                 : ListView.separated(
@@ -388,7 +460,8 @@ class _UsersPageState extends State<UsersPage> {
                       height: 66,
                       child: _buildUserRow(users[index]),
                     ),
-                    separatorBuilder: (context, index) => const Divider(
+                    separatorBuilder: (context, index) =>
+                        const Divider(
                       height: 1,
                       thickness: 1,
                       indent: 12,
@@ -511,7 +584,10 @@ class _UsersPageState extends State<UsersPage> {
             width: 70,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: user.active
                       ? const Color(0xFFE1F5EC)
@@ -532,15 +608,19 @@ class _UsersPageState extends State<UsersPage> {
           SizedBox(
             width: 34,
             child: IconButton(
-              onPressed: () => _confirmDelete(user),
+              onPressed:
+                  user.active ? () => _confirmDeactivate(user) : null,
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Icons.person_off_outlined,
                 color: _red,
                 size: 20,
               ),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 36),
-              tooltip: 'حذف المستخدم',
+              constraints: const BoxConstraints(
+                minWidth: 30,
+                minHeight: 36,
+              ),
+              tooltip: 'تعطيل المستخدم',
             ),
           ),
         ],
@@ -571,3 +651,5 @@ class ManagedUser {
     );
   }
 }
+
+

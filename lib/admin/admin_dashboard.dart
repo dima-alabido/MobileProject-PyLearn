@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+
 
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +52,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   // Load dashboard statistics from the database.
+  // The users count includes students only, excluding admins.
   Future<({int users, int lessons, int quizzes})>
       _loadDashboardCounts() async {
     final studentCount =
@@ -66,7 +67,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  // Refresh dashboard statistics.
   Future<void> _refreshDashboardCounts() async {
     if (!mounted) return;
 
@@ -322,7 +322,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  // Display statistics from SQLite.
   Widget _buildStats() {
     return FutureBuilder<
         ({int users, int lessons, int quizzes})>(
@@ -466,5 +465,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 }
+
+
 
 
