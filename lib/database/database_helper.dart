@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:path/path.dart';
 import 'package:flutter/foundation.dart';
 import '../auth/services/password_service.dart';
+import 'seed_service.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -17,6 +18,11 @@ class DatabaseHelper {
   Future<Database> _openDatabase() async {
     final db = await _initDB('pylearn.db');
     await _createDefaultAdmins(db);
+    try {
+      await SeedService.loadIfEmpty(db);
+    } catch (e) {
+      debugPrint('Seed data was not loaded: $e');
+    }
     return db;
   }
 

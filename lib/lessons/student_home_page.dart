@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/profile_page.dart';
+import '../notifications/student_notifications_page.dart';
 import '../admin_content/content_repository.dart';
 import '../admin_content/models.dart';
 import 'student_categories_page.dart';
@@ -309,6 +310,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                 ],
                               ),
                             ),
+                            NotificationBell(userId: _userId),
+                            const SizedBox(width: 8),
                             Material(
                               color: Colors.white.withValues(alpha: 0.18),
                               shape: const CircleBorder(),

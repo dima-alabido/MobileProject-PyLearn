@@ -1,0 +1,331 @@
+{
+  "app": "pylearn",
+  "version": 1,
+  "data": {
+    "users": [
+      {
+        "name": "طالب تجريبي",
+        "email": "student@pylearn.test",
+        "password": "Student@12345",
+        "role": "student"
+      }
+    ],
+    "categories": [
+      {
+        "id": 1,
+        "name": "الأساسيات"
+      },
+      {
+        "id": 2,
+        "name": "التحكم في التدفق"
+      },
+      {
+        "id": 3,
+        "name": "الدوال"
+      }
+    ],
+    "lessons": [
+      {
+        "id": 1,
+        "category_id": 1,
+        "title": "المتغيرات",
+        "content": "المتغير هو اسم نحفظ به قيمة في ذاكرة البرنامج لنستخدمها لاحقاً. في بايثون ننشئ المتغير بكتابة اسمه ثم علامة = ثم القيمة، ولا نحتاج لتحديد نوعه مسبقاً.",
+        "code_example": "name = \"Sara\"\nage = 20\nprint(name)\nprint(age)",
+        "code_output": "Sara\n20",
+        "sort_order": 1,
+        "is_published": 1
+      },
+      {
+        "id": 2,
+        "category_id": 1,
+        "title": "أنواع البيانات",
+        "content": "لكل قيمة في بايثون نوع. من أشهر الأنواع: int للأعداد الصحيحة، float للأعداد العشرية، str للنصوص، bool للقيم المنطقية True وFalse. ونعرف نوع القيمة بالدالة type.",
+        "code_example": "print(type(10))\nprint(type(3.5))\nprint(type(\"Hi\"))\nprint(type(True))",
+        "code_output": "<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>",
+        "sort_order": 2,
+        "is_published": 1
+      },
+      {
+        "id": 3,
+        "category_id": 2,
+        "title": "الجمل الشرطية",
+        "content": "تسمح لنا الجملة الشرطية بتنفيذ كود حسب تحقق شرط. نستخدم if ثم elif ثم else، وننتبه إلى النقطتين : وإلى المسافة البادئة داخل كل فرع.",
+        "code_example": "score = 75\nif score >= 90:\n    print(\"Excellent\")\nelif score >= 60:\n    print(\"Pass\")\nelse:\n    print(\"Try again\")",
+        "code_output": "Pass",
+        "sort_order": 3,
+        "is_published": 1
+      },
+      {
+        "id": 4,
+        "category_id": 2,
+        "title": "الحلقات",
+        "content": "الحلقة تكرر تنفيذ كود عدة مرات. حلقة for تمر على مجموعة قيم، والدالة range(n) تعطي الأعداد من 0 إلى n-1. أما حلقة while فتستمر ما دام الشرط صحيحاً.",
+        "code_example": "for i in range(3):\n    print(i)",
+        "code_output": "0\n1\n2",
+        "sort_order": 4,
+        "is_published": 1
+      },
+      {
+        "id": 5,
+        "category_id": 3,
+        "title": "الدوال",
+        "content": "الدالة مجموعة أوامر لها اسم، نعرفها بالكلمة def ونستدعيها متى احتجناها. يمكن أن تستقبل قيماً تسمى معاملات، وترجع نتيجة بالكلمة return.",
+        "code_example": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+        "code_output": "5",
+        "sort_order": 5,
+        "is_published": 1
+      }
+    ],
+    "quizzes": [
+      {
+        "id": 1,
+        "lesson_id": 1,
+        "title": "أساسيات المتغيرات",
+        "is_published": 1
+      },
+      {
+        "id": 2,
+        "lesson_id": 2,
+        "title": "أنواع البيانات",
+        "is_published": 1
+      },
+      {
+        "id": 3,
+        "lesson_id": 3,
+        "title": "الجمل الشرطية",
+        "is_published": 1
+      },
+      {
+        "id": 4,
+        "lesson_id": 4,
+        "title": "الحلقات",
+        "is_published": 1
+      },
+      {
+        "id": 5,
+        "lesson_id": 5,
+        "title": "الدوال",
+        "is_published": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": 1,
+        "quiz_id": 1,
+        "question_text": "ما الرمز المستخدم لإسناد قيمة إلى متغير في بايثون؟",
+        "code_snippet": null,
+        "option_a": "==",
+        "option_b": "=",
+        "option_c": ":=",
+        "option_d": "=>",
+        "correct_option": "b"
+      },
+      {
+        "id": 2,
+        "quiz_id": 1,
+        "question_text": "ما ناتج الكود التالي؟",
+        "code_snippet": "x = 5\nprint(x)",
+        "option_a": "x",
+        "option_b": "5",
+        "option_c": "\"5\"",
+        "option_d": "خطأ",
+        "correct_option": "b"
+      },
+      {
+        "id": 3,
+        "quiz_id": 1,
+        "question_text": "أي اسم متغير مقبول في بايثون؟",
+        "code_snippet": null,
+        "option_a": "1name",
+        "option_b": "my-name",
+        "option_c": "my_name",
+        "option_d": "my name",
+        "correct_option": "c"
+      },
+      {
+        "id": 4,
+        "quiz_id": 2,
+        "question_text": "ما نوع القيمة 3.14؟",
+        "code_snippet": null,
+        "option_a": "int",
+        "option_b": "float",
+        "option_c": "str",
+        "option_d": "bool",
+        "correct_option": "b"
+      },
+      {
+        "id": 5,
+        "quiz_id": 2,
+        "question_text": "ما نوع القيمة \"10\"؟",
+        "code_snippet": null,
+        "option_a": "int",
+        "option_b": "float",
+        "option_c": "str",
+        "option_d": "bool",
+        "correct_option": "c"
+      },
+      {
+        "id": 6,
+        "quiz_id": 2,
+        "question_text": "أي من التالي قيمة منطقية؟",
+        "code_snippet": null,
+        "option_a": "\"True\"",
+        "option_b": "1.0",
+        "option_c": "True",
+        "option_d": "\"yes\"",
+        "correct_option": "c"
+      },
+      {
+        "id": 7,
+        "quiz_id": 3,
+        "question_text": "ما الكلمة التي تأتي للشرط البديل بعد if؟",
+        "code_snippet": null,
+        "option_a": "elseif",
+        "option_b": "elif",
+        "option_c": "otherwise",
+        "option_d": "then",
+        "correct_option": "b"
+      },
+      {
+        "id": 8,
+        "quiz_id": 3,
+        "question_text": "ما ناتج الكود؟",
+        "code_snippet": "x = 3\nif x > 5:\n    print(\"A\")\nelse:\n    print(\"B\")",
+        "option_a": "A",
+        "option_b": "B",
+        "option_c": "لا شيء",
+        "option_d": "خطأ",
+        "correct_option": "b"
+      },
+      {
+        "id": 9,
+        "quiz_id": 3,
+        "question_text": "ما الرمز الذي يجب كتابته في نهاية سطر if؟",
+        "code_snippet": null,
+        "option_a": ";",
+        "option_b": ":",
+        "option_c": ".",
+        "option_d": ",",
+        "correct_option": "b"
+      },
+      {
+        "id": 10,
+        "quiz_id": 4,
+        "question_text": "كم مرة تتكرر الحلقة for i in range(4)؟",
+        "code_snippet": null,
+        "option_a": "3",
+        "option_b": "4",
+        "option_c": "5",
+        "option_d": "0",
+        "correct_option": "b"
+      },
+      {
+        "id": 11,
+        "quiz_id": 4,
+        "question_text": "ما أول قيمة يأخذها i في range(3)؟",
+        "code_snippet": null,
+        "option_a": "0",
+        "option_b": "1",
+        "option_c": "3",
+        "option_d": "-1",
+        "correct_option": "a"
+      },
+      {
+        "id": 12,
+        "quiz_id": 4,
+        "question_text": "متى تتوقف حلقة while؟",
+        "code_snippet": null,
+        "option_a": "عندما يصبح الشرط خاطئاً",
+        "option_b": "بعد مرة واحدة",
+        "option_c": "بعد 10 مرات",
+        "option_d": "لا تتوقف أبداً",
+        "correct_option": "a"
+      },
+      {
+        "id": 13,
+        "quiz_id": 5,
+        "question_text": "ما الكلمة المستخدمة لتعريف دالة؟",
+        "code_snippet": null,
+        "option_a": "function",
+        "option_b": "def",
+        "option_c": "fun",
+        "option_d": "define",
+        "correct_option": "b"
+      },
+      {
+        "id": 14,
+        "quiz_id": 5,
+        "question_text": "ماذا تفعل الكلمة return؟",
+        "code_snippet": null,
+        "option_a": "تطبع قيمة",
+        "option_b": "تحذف الدالة",
+        "option_c": "ترجع قيمة من الدالة",
+        "option_d": "تكرر الدالة",
+        "correct_option": "c"
+      },
+      {
+        "id": 15,
+        "quiz_id": 5,
+        "question_text": "ما ناتج print(add(2, 3)) إذا كانت الدالة add ترجع a + b؟",
+        "code_snippet": null,
+        "option_a": "23",
+        "option_b": "5",
+        "option_c": "2 3",
+        "option_d": "خطأ",
+        "correct_option": "b"
+      }
+    ],
+    "notifications": [
+      {
+        "id": 1,
+        "title": "درس جديد",
+        "body": "تمت إضافة درس جديد: المتغيرات"
+      },
+      {
+        "id": 2,
+        "title": "درس جديد",
+        "body": "تمت إضافة درس جديد: أنواع البيانات"
+      },
+      {
+        "id": 3,
+        "title": "درس جديد",
+        "body": "تمت إضافة درس جديد: الجمل الشرطية"
+      },
+      {
+        "id": 4,
+        "title": "درس جديد",
+        "body": "تمت إضافة درس جديد: الحلقات"
+      },
+      {
+        "id": 5,
+        "title": "درس جديد",
+        "body": "تمت إضافة درس جديد: الدوال"
+      },
+      {
+        "id": 6,
+        "title": "اختبار جديد",
+        "body": "تمت إضافة اختبار جديد: أساسيات المتغيرات (درس: المتغيرات)"
+      },
+      {
+        "id": 7,
+        "title": "اختبار جديد",
+        "body": "تمت إضافة اختبار جديد: أنواع البيانات (درس: أنواع البيانات)"
+      },
+      {
+        "id": 8,
+        "title": "اختبار جديد",
+        "body": "تمت إضافة اختبار جديد: الجمل الشرطية (درس: الجمل الشرطية)"
+      },
+      {
+        "id": 9,
+        "title": "اختبار جديد",
+        "body": "تمت إضافة اختبار جديد: الحلقات (درس: الحلقات)"
+      },
+      {
+        "id": 10,
+        "title": "اختبار جديد",
+        "body": "تمت إضافة اختبار جديد: الدوال (درس: الدوال)"
+      }
+    ]
+  }
+}
