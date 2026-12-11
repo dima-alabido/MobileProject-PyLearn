@@ -54,23 +54,34 @@ class _EditProfilePageState extends State<EditProfilePage> {
       return;
     }
 
+    // Clean the input before saving.
+    final updatedName = _nameController.text.trim();
+    final updatedEmail = _emailController.text.trim().toLowerCase();
+
     setState(() {
       _isSaving = true;
     });
 
     try {
-      await _database.updateUser(
+      final rowsUpdated = await _database.updateUser(
         id: userId,
-        name: _nameController.text,
-        email: _emailController.text,
+        name: updatedName,
+        email: updatedEmail,
       );
+
+      if (!mounted) return;
+
+      if (rowsUpdated == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('لم يتم العثور على المستخدم')),
+        );
+        return;
+      }
 
       final updatedUser = Map<String, Object?>.from(widget.user);
 
-      updatedUser['name'] = _nameController.text.trim();
-      updatedUser['email'] = _emailController.text.trim().toLowerCase();
-
-      if (!mounted) return;
+      updatedUser['name'] = updatedName;
+      updatedUser['email'] = updatedEmail;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم تحديث الملف الشخصي بنجاح')),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -11,6 +12,44 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _notificationsEnabled = true;
   bool _darkModeEnabled = false;
   String _selectedLanguage = 'العربية';
+
+  bool _isLoadingNotifications = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotificationPreference();
+  }
+
+  Future<void> _loadNotificationPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (!mounted) return;
+
+    setState(() {
+      _notificationsEnabled = prefs.getBool('notifications_enabled') ?? true;
+      _isLoadingNotifications = false;
+    });
+  }
+
+  Future<void> _updateNotificationPreference(bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('notifications_enabled', value);
+
+      if (!mounted) return;
+
+      setState(() {
+        _notificationsEnabled = value;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر حفظ إعدادات الإشعارات')),
+      );
+    }
+  }
 
   void _showPrivacyDialog() {
     showDialog(
@@ -84,11 +123,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: const Text('تفعيل أو إيقاف الإشعارات'),
                 value: _notificationsEnabled,
                 activeThumbColor: blue,
-                onChanged: (value) {
-                  setState(() {
-                    _notificationsEnabled = value;
-                  });
-                },
+                onChanged: _isLoadingNotifications
+                    ? null
+                    : _updateNotificationPreference,
               ),
             ),
 
@@ -127,20 +164,9 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListTile(
                 leading: const Icon(Icons.language, color: blue),
                 title: const Text('لغة التطبيق'),
-                trailing: DropdownButton<String>(
-                  value: _selectedLanguage,
-                  underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: 'العربية', child: Text('العربية')),
-                    DropdownMenuItem(value: 'English', child: Text('English')),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedLanguage = value;
-                      });
-                    }
-                  },
+                trailing: const Text(
+                  'العربية',
+                  style: TextStyle(color: navy, fontWeight: FontWeight.w600),
                 ),
               ),
             ),

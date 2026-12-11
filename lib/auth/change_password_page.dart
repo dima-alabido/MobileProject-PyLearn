@@ -91,11 +91,15 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       );
 
       // Save the new password hash and salt.
-      await _database.updatePassword(
+      final rowsUpdated = await _database.updatePassword(
         id: userId,
         passwordHash: passwordData['hash']!,
         passwordSalt: passwordData['salt']!,
       );
+
+      if (rowsUpdated == 0) {
+        throw Exception('Password update failed');
+      }
 
       if (!mounted) return;
 
