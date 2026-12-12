@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -54,7 +55,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       return;
     }
 
-    // Clean the input before saving.
     final updatedName = _nameController.text.trim();
     final updatedEmail = _emailController.text.trim().toLowerCase();
 
@@ -113,21 +113,30 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     const blue = Color(0xFF3989E8);
-    const navy = Color(0xFF1D3557);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final fieldFill = colors.surfaceContainerHighest;
+    final borderColor = colors.outlineVariant;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9FC),
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text(
+          title: Text(
             'تعديل الملف الشخصي',
-            style: TextStyle(color: navy, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          backgroundColor: const Color(0xFFF7F9FC),
+          backgroundColor: theme.scaffoldBackgroundColor,
+          foregroundColor: colors.onSurface,
           elevation: 0,
-          iconTheme: const IconThemeData(color: navy),
+          iconTheme: IconThemeData(color: colors.onSurface),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -137,32 +146,56 @@ class _EditProfilePageState extends State<EditProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 48,
-                    backgroundColor: Color(0xFFE5F0FF),
-                    child: Icon(Icons.person, size: 55, color: blue),
+                    backgroundColor: colors.primaryContainer,
+                    child: const Icon(
+                      Icons.person,
+                      size: 55,
+                      color: blue,
+                    ),
                   ),
                   const SizedBox(height: 30),
 
-                  const Text(
+                  Text(
                     'المعلومات الشخصية',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: navy,
+                      color: colors.onSurface,
                     ),
                   ),
                   const SizedBox(height: 20),
 
                   TextFormField(
                     controller: _nameController,
+                    style: TextStyle(color: colors.onSurface),
+                    cursorColor: colors.primary,
                     decoration: InputDecoration(
                       labelText: 'الاسم الكامل',
-                      prefixIcon: const Icon(Icons.person_outline, color: blue),
+                      labelStyle: TextStyle(
+                        color: colors.onSurfaceVariant,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.person_outline,
+                        color: blue,
+                      ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: fieldFill,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: blue,
+                          width: 1.7,
+                        ),
                       ),
                     ),
                     validator: (value) {
@@ -178,13 +211,33 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
+                    style: TextStyle(color: colors.onSurface),
+                    cursorColor: colors.primary,
                     decoration: InputDecoration(
                       labelText: 'البريد الإلكتروني',
-                      prefixIcon: const Icon(Icons.email_outlined, color: blue),
+                      labelStyle: TextStyle(
+                        color: colors.onSurfaceVariant,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.email_outlined,
+                        color: blue,
+                      ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: fieldFill,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: blue,
+                          width: 1.7,
+                        ),
                       ),
                     ),
                     validator: (value) {
@@ -209,12 +262,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue,
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor:
+                            isDark ? colors.surfaceContainerHighest : null,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                       child: _isSaving
-                          ? const CircularProgressIndicator(color: Colors.white)
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
                           : const Text(
                               'حفظ التغييرات',
                               style: TextStyle(

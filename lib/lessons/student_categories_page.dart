@@ -17,8 +17,7 @@ class StudentCategoriesPage extends StatefulWidget {
       _StudentCategoriesPageState();
 }
 
-class _StudentCategoriesPageState
-    extends State<StudentCategoriesPage> {
+class _StudentCategoriesPageState extends State<StudentCategoriesPage> {
   final ContentRepository _repo = ContentRepository();
 
   late Future<List<LessonCategory>> _categoriesFuture;
@@ -38,33 +37,34 @@ class _StudentCategoriesPageState
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
-    const background = Color(0xFFF4F5FC);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
           child: FutureBuilder<List<LessonCategory>>(
             future: _categoriesFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState ==
-                  ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(color: blue),
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: colors.primary,
+                  ),
                 );
               }
 
               if (snapshot.hasError) {
-                return _errorState();
+                return _errorState(context);
               }
 
               final categories = snapshot.data ?? [];
 
               return RefreshIndicator(
-                color: blue,
+                color: colors.primary,
                 onRefresh: _refresh,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -76,16 +76,21 @@ class _StudentCategoriesPageState
                         padding: const EdgeInsets.fromLTRB(
                           20, 12, 20, 32,
                         ),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF244BA8),
-                              Color(0xFF3869DB),
-                            ],
+                            colors: isDark
+                                ? [
+                                    const Color(0xFF172B50),
+                                    const Color(0xFF263F75),
+                                  ]
+                                : [
+                                    const Color(0xFF244BA8),
+                                    const Color(0xFF3869DB),
+                                  ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
-                          borderRadius: BorderRadius.only(
+                          borderRadius: const BorderRadius.only(
                             bottomLeft: Radius.circular(38),
                             bottomRight: Radius.circular(38),
                           ),
@@ -176,11 +181,11 @@ class _StudentCategoriesPageState
                         ),
                         child: Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'استكشف التصنيفات',
                                 style: TextStyle(
-                                  color: navy,
+                                  color: colors.onSurface,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
                                 ),
@@ -188,8 +193,8 @@ class _StudentCategoriesPageState
                             ),
                             Text(
                               '${categories.length} تصنيفات',
-                              style: const TextStyle(
-                                color: Colors.blueGrey,
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
                                 fontSize: 12,
                               ),
                             ),
@@ -202,7 +207,7 @@ class _StudentCategoriesPageState
                     if (categories.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: _emptyState(),
+                        child: _emptyState(context),
                       )
                     else
                       SliverPadding(
@@ -213,6 +218,7 @@ class _StudentCategoriesPageState
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               return _categoryCard(
+                                context,
                                 categories[index],
                                 index,
                               );
@@ -231,9 +237,14 @@ class _StudentCategoriesPageState
     );
   }
 
-  Widget _categoryCard(LessonCategory category, int index) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
+  Widget _categoryCard(
+    BuildContext context,
+    LessonCategory category,
+    int index,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     final iconData = [
       Icons.code_rounded,
@@ -245,14 +256,16 @@ class _StudentCategoriesPageState
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFFE9ECF3),
+          color: colors.outlineVariant,
         ),
         boxShadow: [
           BoxShadow(
-            color: navy.withValues(alpha: 0.035),
+            color: Colors.black.withValues(
+              alpha: isDark ? 0.10 : 0.035,
+            ),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -272,12 +285,12 @@ class _StudentCategoriesPageState
                   width: 57,
                   height: 57,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE9EFFF),
+                    color: colors.primaryContainer,
                     borderRadius: BorderRadius.circular(17),
                   ),
                   child: Icon(
                     iconData[index % iconData.length],
-                    color: blue,
+                    color: colors.primary,
                     size: 29,
                   ),
                 ),
@@ -288,8 +301,8 @@ class _StudentCategoriesPageState
                     children: [
                       Text(
                         category.name,
-                        style: const TextStyle(
-                          color: navy,
+                        style: TextStyle(
+                          color: colors.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -297,8 +310,8 @@ class _StudentCategoriesPageState
                       const SizedBox(height: 7),
                       Text(
                         '${category.lessonCount} دروس متاحة',
-                        style: const TextStyle(
-                          color: Colors.blueGrey,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
                           fontSize: 13,
                         ),
                       ),
@@ -309,12 +322,12 @@ class _StudentCategoriesPageState
                   width: 35,
                   height: 35,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F4FA),
+                    color: colors.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: blue,
+                    color: colors.primary,
                     size: 15,
                   ),
                 ),
@@ -326,9 +339,9 @@ class _StudentCategoriesPageState
     );
   }
 
-  Widget _emptyState() {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
+  Widget _emptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -340,31 +353,31 @@ class _StudentCategoriesPageState
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9EFFF),
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.menu_book_rounded,
-                color: blue,
+                color: colors.primary,
                 size: 48,
               ),
             ),
             const SizedBox(height: 22),
-            const Text(
+            Text(
               'لا توجد تصنيفات منشورة حالياً',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: navy,
+                color: colors.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 17,
               ),
             ),
             const SizedBox(height: 9),
-            const Text(
+            Text(
               'ستظهر التصنيفات هنا عند إضافة الدروس ونشرها.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.blueGrey,
+                color: colors.onSurfaceVariant,
                 fontSize: 14,
                 height: 1.6,
               ),
@@ -381,7 +394,9 @@ class _StudentCategoriesPageState
     );
   }
 
-  Widget _errorState() {
+  Widget _errorState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -392,7 +407,10 @@ class _StudentCategoriesPageState
             size: 45,
           ),
           const SizedBox(height: 12),
-          const Text('تعذر تحميل التصنيفات'),
+          Text(
+            'تعذر تحميل التصنيفات',
+            style: TextStyle(color: colors.onSurface),
+          ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: _refresh,

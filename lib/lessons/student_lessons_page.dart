@@ -42,54 +42,60 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
-    const background = Color(0xFFF4F5FC);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
           child: FutureBuilder<List<Lesson>>(
             future: _lessonsFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState ==
-                  ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(color: blue),
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: colors.primary,
+                  ),
                 );
               }
 
               if (snapshot.hasError) {
-                return _errorState();
+                return _errorState(context);
               }
 
               final lessons = snapshot.data ?? [];
 
               return RefreshIndicator(
-                color: blue,
+                color: colors.primary,
                 onRefresh: _refresh,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    // Blue category header
+                    // Category header
                     SliverToBoxAdapter(
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.fromLTRB(
                           20, 12, 20, 32,
                         ),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF244BA8),
-                              Color(0xFF3869DB),
-                            ],
+                            colors: isDark
+                                ? [
+                                    const Color(0xFF172B50),
+                                    const Color(0xFF263F75),
+                                  ]
+                                : [
+                                    const Color(0xFF244BA8),
+                                    const Color(0xFF3869DB),
+                                  ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
-                          borderRadius: BorderRadius.only(
+                          borderRadius: const BorderRadius.only(
                             bottomLeft: Radius.circular(38),
                             bottomRight: Radius.circular(38),
                           ),
@@ -187,11 +193,11 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                         ),
                         child: Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'الدروس المتاحة',
                                 style: TextStyle(
-                                  color: navy,
+                                  color: colors.onSurface,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
                                 ),
@@ -199,8 +205,8 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                             ),
                             Text(
                               '${lessons.length} دروس',
-                              style: const TextStyle(
-                                color: Colors.blueGrey,
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
                                 fontSize: 12,
                               ),
                             ),
@@ -213,7 +219,7 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                     if (lessons.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: _emptyState(),
+                        child: _emptyState(context),
                       )
                     else
                       SliverPadding(
@@ -224,6 +230,7 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               return _lessonCard(
+                                context,
                                 lessons[index],
                                 index + 1,
                               );
@@ -242,21 +249,24 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
     );
   }
 
-  Widget _lessonCard(Lesson lesson, int number) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
+  Widget _lessonCard(
+    BuildContext context,
+    Lesson lesson,
+    int number,
+  ) {
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFFE9ECF3),
+          color: colors.outlineVariant,
         ),
         boxShadow: [
           BoxShadow(
-            color: navy.withValues(alpha: 0.035),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -277,13 +287,13 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                   height: 55,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE9EFFF),
+                    color: colors.primaryContainer,
                     borderRadius: BorderRadius.circular(17),
                   ),
                   child: Text(
                     number.toString().padLeft(2, '0'),
-                    style: const TextStyle(
-                      color: blue,
+                    style: TextStyle(
+                      color: colors.primary,
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                     ),
@@ -296,8 +306,8 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                     children: [
                       Text(
                         lesson.title,
-                        style: const TextStyle(
-                          color: navy,
+                        style: TextStyle(
+                          color: colors.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -307,25 +317,25 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                         lesson.content,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.blueGrey,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
                           fontSize: 13,
                           height: 1.5,
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.menu_book_outlined,
-                            color: blue,
+                            color: colors.primary,
                             size: 15,
                           ),
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
                           Text(
                             'عرض الدرس',
                             style: TextStyle(
-                              color: blue,
+                              color: colors.primary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -336,9 +346,9 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Colors.blueGrey,
+                  color: colors.onSurfaceVariant,
                   size: 16,
                 ),
               ],
@@ -349,9 +359,8 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
     );
   }
 
-  Widget _emptyState() {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
+  Widget _emptyState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -363,31 +372,31 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9EFFF),
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.menu_book_rounded,
-                color: blue,
+                color: colors.primary,
                 size: 48,
               ),
             ),
             const SizedBox(height: 22),
-            const Text(
+            Text(
               'لا توجد دروس منشورة حالياً',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: navy,
+                color: colors.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 17,
               ),
             ),
             const SizedBox(height: 9),
-            const Text(
+            Text(
               'ستظهر الدروس هنا عند إضافة الدروس ونشرها من لوحة الإدارة.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.blueGrey,
+                color: colors.onSurfaceVariant,
                 fontSize: 14,
                 height: 1.6,
               ),
@@ -404,7 +413,9 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
     );
   }
 
-  Widget _errorState() {
+  Widget _errorState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -415,7 +426,10 @@ class _StudentLessonsPageState extends State<StudentLessonsPage> {
             size: 45,
           ),
           const SizedBox(height: 12),
-          const Text('تعذر تحميل الدروس'),
+          Text(
+            'تعذر تحميل الدروس',
+            style: TextStyle(color: colors.onSurface),
+          ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: _refresh,

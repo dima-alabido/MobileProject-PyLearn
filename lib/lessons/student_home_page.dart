@@ -30,6 +30,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
 
   late Future<_DashboardData> _dashboardFuture;
 
+  static const Color blue = Color(0xFF3157B7);
+
   int get _userId {
     final value = widget.user['id'];
     return value is int ? value : int.parse(value.toString());
@@ -160,7 +162,9 @@ class _StudentHomePageState extends State<StudentHomePage> {
   Future<void> _openQuizzes() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => QuizListScreen(userId: _userId)),
+      MaterialPageRoute(
+        builder: (_) => QuizListScreen(userId: _userId),
+      ),
     );
 
     await _refreshDashboard();
@@ -169,7 +173,9 @@ class _StudentHomePageState extends State<StudentHomePage> {
   Future<void> _openQuizProgress() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ProgressScreen(userId: _userId)),
+      MaterialPageRoute(
+        builder: (_) => ProgressScreen(userId: _userId),
+      ),
     );
   }
 
@@ -189,9 +195,18 @@ class _StudentHomePageState extends State<StudentHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
-    const background = Color(0xFFF4F5FC);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final background = theme.scaffoldBackgroundColor;
+    final cardColor = colors.surface;
+    final textColor = colors.onSurface;
+    final secondaryTextColor = colors.onSurfaceVariant;
+
+    final cardBorder = isDark
+        ? const Color(0xFF344252)
+        : const Color(0xFFE9ECF3);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -217,7 +232,10 @@ class _StudentHomePageState extends State<StudentHomePage> {
                       size: 42,
                     ),
                     const SizedBox(height: 12),
-                    const Text('حدث خطأ أثناء تحميل الصفحة'),
+                    Text(
+                      'حدث خطأ أثناء تحميل الصفحة',
+                      style: TextStyle(color: textColor),
+                    ),
                     TextButton(
                       onPressed: _refreshDashboard,
                       child: const Text('إعادة المحاولة'),
@@ -346,11 +364,14 @@ class _StudentHomePageState extends State<StudentHomePage> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(22),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: cardColor,
                             borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: cardBorder),
                             boxShadow: [
                               BoxShadow(
-                                color: navy.withValues(alpha: 0.08),
+                                color: Colors.black.withValues(
+                                  alpha: isDark ? 0.15 : 0.05,
+                                ),
                                 blurRadius: 20,
                                 offset: const Offset(0, 8),
                               ),
@@ -370,18 +391,19 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                           child: CircularProgressIndicator(
                                             value: progress,
                                             strokeWidth: 9,
-                                            backgroundColor:
-                                                const Color(0xFFE9ECF5),
+                                            backgroundColor: isDark
+                                                ? const Color(0xFF344252)
+                                                : const Color(0xFFE9ECF5),
                                             valueColor:
                                                 const AlwaysStoppedAnimation(
-                                              Color(0xFF3157B7),
+                                              blue,
                                             ),
                                           ),
                                         ),
                                         Text(
                                           '$percentage%',
-                                          style: const TextStyle(
-                                            color: navy,
+                                          style: TextStyle(
+                                            color: textColor,
                                             fontSize: 21,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -395,10 +417,10 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
+                                        Text(
                                           'تقدمك في التعلم',
                                           style: TextStyle(
-                                            color: navy,
+                                            color: textColor,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 20,
                                           ),
@@ -406,8 +428,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                         const SizedBox(height: 8),
                                         Text(
                                           '${data.completedCount} من ${data.lessonCount} درس مكتمل',
-                                          style: const TextStyle(
-                                            color: Colors.blueGrey,
+                                          style: TextStyle(
+                                            color: secondaryTextColor,
                                             fontSize: 15,
                                           ),
                                         ),
@@ -463,7 +485,9 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                 title: 'الدروس',
                                 count: '${data.lessonCount}',
                                 color: const Color(0xFF3157B7),
-                                background: const Color(0xFFE9EFFF),
+                                background: isDark
+                                    ? const Color(0xFF263B55)
+                                    : const Color(0xFFE9EFFF),
                                 onTap: _openCategories,
                               ),
                             ),
@@ -474,7 +498,9 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                 title: 'المكتملة',
                                 count: '${data.completedCount}',
                                 color: const Color(0xFF18845A),
-                                background: const Color(0xFFE1F5EB),
+                                background: isDark
+                                    ? const Color(0xFF1D4037)
+                                    : const Color(0xFFE1F5EB),
                                 onTap: _openCompletedLessons,
                               ),
                             ),
@@ -490,8 +516,10 @@ class _StudentHomePageState extends State<StudentHomePage> {
                               child: _quickCard(
                                 icon: Icons.quiz_outlined,
                                 title: 'الاختبارات',
-                                color: const Color(0xFF7C4DDB),
-                                background: const Color(0xFFF0EAFF),
+                                color: const Color(0xFF9B7AE8),
+                                background: isDark
+                                    ? const Color(0xFF382D50)
+                                    : const Color(0xFFF0EAFF),
                                 onTap: _openQuizzes,
                               ),
                             ),
@@ -500,8 +528,10 @@ class _StudentHomePageState extends State<StudentHomePage> {
                               child: _quickCard(
                                 icon: Icons.bar_chart_rounded,
                                 title: 'تقدمي بالاختبارات',
-                                color: const Color(0xFFC77700),
-                                background: const Color(0xFFFFF1DB),
+                                color: const Color(0xFFE0A13A),
+                                background: isDark
+                                    ? const Color(0xFF493A25)
+                                    : const Color(0xFFFFF1DB),
                                 onTap: _openQuizProgress,
                               ),
                             ),
@@ -513,11 +543,11 @@ class _StudentHomePageState extends State<StudentHomePage> {
                         // Categories heading
                         Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'تصنيفات الدروس',
                                 style: TextStyle(
-                                  color: navy,
+                                  color: textColor,
                                   fontSize: 21,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -551,22 +581,24 @@ class _StudentHomePageState extends State<StudentHomePage> {
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8EEFF),
+                            color: isDark
+                                ? const Color(0xFF263B55)
+                                : const Color(0xFFE8EEFF),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.lightbulb_outline_rounded,
-                                color: blue,
+                                color: Color(0xFF6D91E8),
                                 size: 30,
                               ),
-                              SizedBox(width: 13),
+                              const SizedBox(width: 13),
                               Expanded(
                                 child: Text(
                                   'خطوة صغيرة كل يوم تقربك من إتقان Python!',
                                   style: TextStyle(
-                                    color: navy,
+                                    color: textColor,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -587,14 +619,19 @@ class _StudentHomePageState extends State<StudentHomePage> {
         // Bottom navigation
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardColor,
+            border: Border(
+              top: BorderSide(color: cardBorder),
+            ),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(25),
               topRight: Radius.circular(25),
             ),
             boxShadow: [
               BoxShadow(
-                color: navy.withValues(alpha: 0.07),
+                color: Colors.black.withValues(
+                  alpha: isDark ? 0.12 : 0.04,
+                ),
                 blurRadius: 15,
                 offset: const Offset(0, -4),
               ),
@@ -608,7 +645,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
               backgroundColor: Colors.transparent,
               elevation: 0,
               selectedItemColor: blue,
-              unselectedItemColor: const Color(0xFF68758A),
+              unselectedItemColor: secondaryTextColor,
               selectedFontSize: 12,
               unselectedFontSize: 12,
               items: const [
@@ -648,8 +685,11 @@ class _StudentHomePageState extends State<StudentHomePage> {
     required Color background,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Material(
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(25),
       child: InkWell(
         onTap: onTap,
@@ -658,7 +698,11 @@ class _StudentHomePageState extends State<StudentHomePage> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: const Color(0xFFF0F1F6)),
+            border: Border.all(
+              color: isDark
+                  ? const Color(0xFF344252)
+                  : const Color(0xFFF0F1F6),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -673,19 +717,19 @@ class _StudentHomePageState extends State<StudentHomePage> {
               ),
               const SizedBox(height: 15),
               if (count.isNotEmpty)
-              Text(
-                count,
-                style: const TextStyle(
-                  color: Color(0xFF1D3557),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 25,
+                Text(
+                  count,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 25,
+                  ),
                 ),
-              ),
               if (count.isNotEmpty) const SizedBox(height: 5),
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.blueGrey,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
                   fontSize: 15,
                 ),
               ),
@@ -697,12 +741,19 @@ class _StudentHomePageState extends State<StudentHomePage> {
   }
 
   Widget _categoryCard(LessonCategory category) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE9ECF3)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF344252)
+              : const Color(0xFFE9ECF3),
+        ),
       ),
       child: ListTile(
         onTap: () => _openLessons(category),
@@ -714,40 +765,45 @@ class _StudentHomePageState extends State<StudentHomePage> {
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            color: const Color(0xFFE9EFFF),
+            color: isDark
+                ? const Color(0xFF263B55)
+                : const Color(0xFFE9EFFF),
             borderRadius: BorderRadius.circular(15),
           ),
           child: const Icon(
             Icons.code_rounded,
-            color: Color(0xFF3157B7),
+            color: Color(0xFF6D91E8),
             size: 26,
           ),
         ),
         title: Text(
           category.name,
-          style: const TextStyle(
-            color: Color(0xFF1D3557),
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.bold,
             fontSize: 16,
           ),
         ),
         subtitle: Text(
           '${category.lessonCount} دروس',
-          style: const TextStyle(
-            color: Colors.blueGrey,
+          style: TextStyle(
+            color: theme.colorScheme.onSurfaceVariant,
             fontSize: 13,
           ),
         ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.arrow_back_ios_new_rounded,
           size: 17,
-          color: Colors.blueGrey,
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );
   }
 
   Widget _emptyCategories() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -755,36 +811,42 @@ class _StudentHomePageState extends State<StudentHomePage> {
         vertical: 35,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE9ECF3)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF344252)
+              : const Color(0xFFE9ECF3),
+        ),
       ),
-      child: const Column(
+      child: Column(
         children: [
           CircleAvatar(
             radius: 38,
-            backgroundColor: Color(0xFFE9EFFF),
-            child: Icon(
+            backgroundColor: isDark
+                ? const Color(0xFF263B55)
+                : const Color(0xFFE9EFFF),
+            child: const Icon(
               Icons.menu_book_rounded,
-              color: Color(0xFF3157B7),
+              color: Color(0xFF6D91E8),
               size: 35,
             ),
           ),
-          SizedBox(height: 17),
+          const SizedBox(height: 17),
           Text(
             'لا توجد دروس منشورة حالياً',
             style: TextStyle(
-              color: Color(0xFF1D3557),
+              color: theme.colorScheme.onSurface,
               fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'ستظهر هنا التصنيفات عند إضافة دروس جديدة',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.blueGrey,
+              color: theme.colorScheme.onSurfaceVariant,
               fontSize: 14,
             ),
           ),

@@ -56,23 +56,23 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
-    const background = Color(0xFFF4F5FC);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: background,
+          backgroundColor: theme.scaffoldBackgroundColor,
           elevation: 0,
           centerTitle: true,
-          iconTheme: const IconThemeData(color: navy),
-          title: const Text(
+          iconTheme: IconThemeData(color: colors.onSurface),
+          title: Text(
             'الدروس المكتملة',
             style: TextStyle(
-              color: navy,
+              color: colors.onSurface,
               fontWeight: FontWeight.bold,
               fontSize: 20,
             ),
@@ -82,15 +82,17 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
           child: FutureBuilder<List<Lesson>>(
             future: _completedLessonsFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState ==
-                  ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(color: blue),
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: colors.primary,
+                  ),
                 );
               }
 
               if (snapshot.hasError) {
                 return _buildMessage(
+                  context,
                   icon: Icons.error_outline_rounded,
                   title: 'حدث خطأ أثناء تحميل الدروس',
                   subtitle: 'يرجى المحاولة مرة أخرى.',
@@ -102,7 +104,7 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
 
               if (lessons.isEmpty) {
                 return RefreshIndicator(
-                  color: blue,
+                  color: colors.primary,
                   onRefresh: _refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -110,39 +112,39 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.22,
                       ),
-                      const Icon(
+                      Icon(
                         Icons.menu_book_rounded,
                         size: 65,
-                        color: Color(0xFF3989E8),
+                        color: colors.primary,
                       ),
                       const SizedBox(height: 22),
-                      const Center(
+                      Center(
                         child: Text(
                           'لا توجد دروس مكتملة بعد',
                           style: TextStyle(
-                            color: navy,
+                            color: colors.onSurface,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Center(
+                      Center(
                         child: Text(
                           'ستظهر هنا الدروس التي تنتهي من تعلمها',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.blueGrey,
+                            color: colors.onSurfaceVariant,
                             fontSize: 14,
                           ),
                         ),
                       ),
                       const SizedBox(height: 22),
-                      const Center(
+                      Center(
                         child: Text(
                           'ابدأ التعلم وأكمل دروسك الأولى!',
                           style: TextStyle(
-                            color: blue,
+                            color: colors.primary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -155,7 +157,7 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
 
               return RefreshIndicator(
                 onRefresh: _refresh,
-                color: blue,
+                color: colors.primary,
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
@@ -163,11 +165,16 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                     Container(
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF244BA8),
-                            Color(0xFF3869DB),
-                          ],
+                        gradient: LinearGradient(
+                          colors: isDark
+                              ? [
+                                  const Color(0xFF172B50),
+                                  const Color(0xFF263F75),
+                                ]
+                              : [
+                                  const Color(0xFF244BA8),
+                                  const Color(0xFF3869DB),
+                                ],
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
                         ),
@@ -218,10 +225,10 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
 
                     const SizedBox(height: 25),
 
-                    const Text(
+                    Text(
                       'الدروس التي أكملتها',
                       style: TextStyle(
-                        color: navy,
+                        color: colors.onSurface,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -229,7 +236,9 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
 
                     const SizedBox(height: 15),
 
-                    ...lessons.map(_buildLessonCard),
+                    ...lessons.map(
+                      (lesson) => _buildLessonCard(context, lesson),
+                    ),
                   ],
                 ),
               );
@@ -240,16 +249,15 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
     );
   }
 
-  Widget _buildLessonCard(Lesson lesson) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
+  Widget _buildLessonCard(BuildContext context, Lesson lesson) {
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE9ECF3)),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -262,12 +270,12 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE7F5EC),
+                  color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF278052),
+                  color: Color(0xFF4CAF78),
                   size: 26,
                 ),
               ),
@@ -278,8 +286,8 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                   children: [
                     Text(
                       lesson.title,
-                      style: const TextStyle(
-                        color: navy,
+                      style: TextStyle(
+                        color: colors.onSurface,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -289,18 +297,18 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                       lesson.categoryName.isEmpty
                           ? 'درس Python'
                           : lesson.categoryName,
-                      style: const TextStyle(
-                        color: Colors.blueGrey,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
                         fontSize: 13,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 17,
-                color: blue,
+                color: colors.primary,
               ),
             ],
           ),
@@ -309,12 +317,15 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
     );
   }
 
-  Widget _buildMessage({
+  Widget _buildMessage(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
     bool showRetry = false,
   }) {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -324,24 +335,24 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
             Icon(
               icon,
               size: 58,
-              color: const Color(0xFF3989E8),
+              color: colors.primary,
             ),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1D3557),
+                color: colors.onSurface,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.blueGrey,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
               ),
             ),
             if (showRetry) ...[

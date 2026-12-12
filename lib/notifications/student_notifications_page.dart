@@ -1,10 +1,7 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import 'notifications_repository.dart';
-
-const _navy = Color(0xFF1D3557);
-const _blue = Color(0xFF3157B7);
-const _background = Color(0xFFF4F5FC);
 
 /// Bell button for the student home header. Shows the unread count.
 class NotificationBell extends StatefulWidget {
@@ -70,7 +67,10 @@ class _NotificationBellState extends State<NotificationBell> {
             right: 2,
             child: IgnorePointer(
               child: Container(
-                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                constraints: const BoxConstraints(
+                  minWidth: 18,
+                  minHeight: 18,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -103,8 +103,10 @@ class StudentNotificationsPage extends StatefulWidget {
       _StudentNotificationsPageState();
 }
 
-class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
+class _StudentNotificationsPageState
+    extends State<StudentNotificationsPage> {
   final _repo = NotificationsRepository();
+
   late Future<({bool enabled, List<StudentNotification> items})> _future =
       _load();
 
@@ -113,6 +115,7 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     final items = enabled
         ? await _repo.getForUser(widget.userId)
         : <StudentNotification>[];
+
     return (enabled: enabled, items: items);
   }
 
@@ -125,12 +128,15 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
 
   Future<void> _open(StudentNotification n) async {
     if (n.isRead) return;
+
     await _repo.markRead(widget.userId, n.id);
+
     if (mounted) await _reload();
   }
 
   Future<void> _markAll() async {
     await _repo.markAllRead(widget.userId);
+
     if (mounted) await _reload();
   }
 
@@ -139,38 +145,61 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: _background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: _background,
+          backgroundColor: theme.scaffoldBackgroundColor,
           elevation: 0,
-          iconTheme: const IconThemeData(color: _navy),
-          title: const Text(
+          iconTheme: IconThemeData(color: colors.onSurface),
+          title: Text(
             'الإشعارات',
-            style: TextStyle(color: _navy, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: _markAll,
-              child: const Text('قراءة الكل', style: TextStyle(color: _blue)),
+              child: Text(
+                'قراءة الكل',
+                style: TextStyle(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
-        body: FutureBuilder<({bool enabled, List<StudentNotification> items})>(
+        body: FutureBuilder<
+            ({bool enabled, List<StudentNotification> items})>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(
-                child: CircularProgressIndicator(color: _blue),
+              return Center(
+                child: CircularProgressIndicator(
+                  color: colors.primary,
+                ),
               );
             }
+
             if (snapshot.hasError) {
-              return const Center(child: Text('تعذر تحميل الإشعارات'));
+              return Center(
+                child: Text(
+                  'تعذر تحميل الإشعارات',
+                  style: TextStyle(color: colors.onSurface),
+                ),
+              );
             }
 
             final data = snapshot.data!;
+
             final String? emptyText = !data.enabled
                 ? 'الإشعارات متوقفة من الإعدادات'
                 : data.items.isEmpty
@@ -178,7 +207,7 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                     : null;
 
             return RefreshIndicator(
-              color: _blue,
+              color: colors.primary,
               onRefresh: _reload,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -190,11 +219,13 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                       child: Center(
                         child: Text(
                           emptyText,
-                          style: const TextStyle(color: Colors.blueGrey),
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
-                  for (final n in data.items) _card(n),
+                  for (final n in data.items) _card(n, theme, isDark),
                 ],
               ),
             );
@@ -204,13 +235,27 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     );
   }
 
-  Widget _card(StudentNotification n) {
+  Widget _card(
+    StudentNotification n,
+    ThemeData theme,
+    bool isDark,
+  ) {
+    final colors = theme.colorScheme;
+
+    final cardColor = n.isRead
+        ? colors.surface
+        : isDark
+            ? colors.primaryContainer.withValues(alpha: 0.45)
+            : const Color(0xFFE9EFFF);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: n.isRead ? Colors.white : const Color(0xFFE9EFFF),
+        color: cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE3E8F0)),
+        border: Border.all(
+          color: colors.outlineVariant,
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -224,7 +269,7 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                 n.title.contains('اختبار')
                     ? Icons.quiz_outlined
                     : Icons.menu_book_outlined,
-                color: _blue,
+                color: colors.primary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -234,7 +279,7 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                     Text(
                       n.title,
                       style: TextStyle(
-                        color: _navy,
+                        color: colors.onSurface,
                         fontSize: 16,
                         fontWeight:
                             n.isRead ? FontWeight.w500 : FontWeight.bold,
@@ -243,20 +288,30 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                     const SizedBox(height: 4),
                     Text(
                       n.body,
-                      style: const TextStyle(color: Colors.blueGrey),
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       _date(n.createdAt),
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant.withValues(
+                          alpha: 0.75,
+                        ),
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
               ),
               if (!n.isRead)
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: CircleAvatar(radius: 5, backgroundColor: _blue),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: CircleAvatar(
+                    radius: 5,
+                    backgroundColor: colors.primary,
+                  ),
                 ),
             ],
           ),

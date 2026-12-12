@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import '../database/database_helper.dart';
@@ -128,21 +129,50 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     required TextEditingController controller,
     required bool hidden,
     required VoidCallback onToggle,
+    required Color textColor,
+    required Color secondaryColor,
+    required Color fieldColor,
+    required Color borderColor,
     String? Function(String?)? validator,
   }) {
+    const blue = Color(0xFF3989E8);
+
     return TextFormField(
       controller: controller,
       obscureText: hidden,
+      style: TextStyle(color: textColor),
+      cursorColor: blue,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF3989E8)),
+        labelStyle: TextStyle(color: secondaryColor),
+        prefixIcon: const Icon(
+          Icons.lock_outline,
+          color: blue,
+        ),
         suffixIcon: IconButton(
-          icon: Icon(hidden ? Icons.visibility_off : Icons.visibility),
+          icon: Icon(
+            hidden ? Icons.visibility_off : Icons.visibility,
+            color: secondaryColor,
+          ),
           onPressed: onToggle,
         ),
         filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        fillColor: fieldColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(
+            color: blue,
+            width: 1.7,
+          ),
+        ),
       ),
       validator: validator,
     );
@@ -150,21 +180,32 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     const blue = Color(0xFF3989E8);
-    const navy = Color(0xFF1D3557);
+
+    final fieldColor = colors.surfaceContainerHighest;
+    final borderColor = colors.outlineVariant;
+    final textColor = colors.onSurface;
+    final secondaryColor = colors.onSurfaceVariant;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9FC),
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text(
+          title: Text(
             'تغيير كلمة المرور',
-            style: TextStyle(color: navy, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          backgroundColor: const Color(0xFFF7F9FC),
+          backgroundColor: theme.scaffoldBackgroundColor,
+          foregroundColor: colors.onSurface,
           elevation: 0,
-          iconTheme: const IconThemeData(color: navy),
+          iconTheme: IconThemeData(color: colors.onSurface),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -174,16 +215,20 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.security_rounded, size: 75, color: blue),
+                  const Icon(
+                    Icons.security_rounded,
+                    size: 75,
+                    color: blue,
+                  ),
                   const SizedBox(height: 20),
 
-                  const Text(
+                  Text(
                     'حافظ على أمان حسابك',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
-                      color: navy,
+                      color: colors.onSurface,
                     ),
                   ),
                   const SizedBox(height: 30),
@@ -195,6 +240,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     onToggle: () {
                       setState(() => _hideCurrent = !_hideCurrent);
                     },
+                    textColor: textColor,
+                    secondaryColor: secondaryColor,
+                    fieldColor: fieldColor,
+                    borderColor: borderColor,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'يرجى إدخال كلمة المرور الحالية';
@@ -211,6 +260,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     onToggle: () {
                       setState(() => _hideNew = !_hideNew);
                     },
+                    textColor: textColor,
+                    secondaryColor: secondaryColor,
+                    fieldColor: fieldColor,
+                    borderColor: borderColor,
                     validator: (value) {
                       if (value == null || value.length < 8) {
                         return 'يجب أن تكون 8 أحرف على الأقل';
@@ -232,6 +285,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     onToggle: () {
                       setState(() => _hideConfirm = !_hideConfirm);
                     },
+                    textColor: textColor,
+                    secondaryColor: secondaryColor,
+                    fieldColor: fieldColor,
+                    borderColor: borderColor,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'يرجى تأكيد كلمة المرور الجديدة';
@@ -258,7 +315,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         ),
                       ),
                       child: _isSaving
-                          ? const CircularProgressIndicator(color: Colors.white)
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
                           : const Text(
                               'حفظ كلمة المرور الجديدة',
                               style: TextStyle(
