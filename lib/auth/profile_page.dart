@@ -25,7 +25,6 @@ class _ProfilePageState extends State<ProfilePage> {
     currentUser = Map<String, Object?>.from(widget.user);
   }
 
-  // Open Edit Profile and receive the updated user information.
   Future<void> _editProfile() async {
     final updatedUser = await Navigator.push<Map<String, Object?>>(
       context,
@@ -77,7 +76,25 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     const blue = Color(0xFF3989E8);
-    const navy = Color(0xFF1D3557);
+
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final background = theme.scaffoldBackgroundColor;
+    final cardColor = theme.colorScheme.surface;
+    final textColor = isDark
+        ? Colors.white
+        : const Color(0xFF1D3557);
+    final secondaryTextColor =
+        isDark ? Colors.white70 : Colors.grey;
+
+    final borderColor = isDark
+        ? const Color(0xFF344252)
+        : const Color(0xFFE8EDF4);
+
+    final avatarBackground = isDark
+        ? const Color(0xFF263B55)
+        : const Color(0xFFE5F0FF);
 
     final name = currentUser['name']?.toString() ?? '';
     final email = currentUser['email']?.toString() ?? '';
@@ -85,17 +102,18 @@ class _ProfilePageState extends State<ProfilePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9FC),
+        backgroundColor: background,
         appBar: AppBar(
-          title: const Text(
+          title: Text(
             'الملف الشخصي',
             style: TextStyle(
-              color: navy,
+              color: textColor,
               fontWeight: FontWeight.bold,
             ),
           ),
-          backgroundColor: const Color(0xFFF7F9FC),
+          backgroundColor: background,
           elevation: 0,
+          iconTheme: IconThemeData(color: textColor),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -104,10 +122,10 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 const SizedBox(height: 20),
 
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 55,
-                  backgroundColor: Color(0xFFE5F0FF),
-                  child: Icon(
+                  backgroundColor: avatarBackground,
+                  child: const Icon(
                     Icons.person_rounded,
                     size: 65,
                     color: blue,
@@ -118,10 +136,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
                 Text(
                   name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.bold,
-                    color: navy,
+                    color: textColor,
                   ),
                 ),
 
@@ -130,8 +148,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 Text(
                   email,
                   textDirection: TextDirection.ltr,
-                  style: const TextStyle(
-                    color: Colors.grey,
+                  style: TextStyle(
+                    color: secondaryTextColor,
                     fontSize: 14,
                   ),
                 ),
@@ -144,7 +162,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5F0FF),
+                    color: avatarBackground,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -159,12 +177,18 @@ class _ProfilePageState extends State<ProfilePage> {
                 const SizedBox(height: 35),
 
                 _profileOption(
+                  context: context,
                   icon: Icons.edit_outlined,
                   title: 'تعديل الملف الشخصي',
                   onTap: _editProfile,
+                  cardColor: cardColor,
+                  textColor: textColor,
+                  borderColor: borderColor,
+                  secondaryTextColor: secondaryTextColor,
                 ),
 
                 _profileOption(
+                  context: context,
                   icon: Icons.lock_outline,
                   title: 'تغيير كلمة المرور',
                   onTap: () {
@@ -177,9 +201,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     );
                   },
+                  cardColor: cardColor,
+                  textColor: textColor,
+                  borderColor: borderColor,
+                  secondaryTextColor: secondaryTextColor,
                 ),
 
                 _profileOption(
+                  context: context,
                   icon: Icons.settings_outlined,
                   title: 'الإعدادات',
                   onTap: () {
@@ -192,9 +221,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     );
                   },
+                  cardColor: cardColor,
+                  textColor: textColor,
+                  borderColor: borderColor,
+                  secondaryTextColor: secondaryTextColor,
                 ),
 
                 _profileOption(
+                  context: context,
                   icon: Icons.help_outline,
                   title: 'المساعدة والدعم',
                   onTap: () {
@@ -205,16 +239,25 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     );
                   },
+                  cardColor: cardColor,
+                  textColor: textColor,
+                  borderColor: borderColor,
+                  secondaryTextColor: secondaryTextColor,
                 ),
 
                 const SizedBox(height: 15),
 
                 _profileOption(
+                  context: context,
                   icon: Icons.logout,
                   title: 'تسجيل الخروج',
                   iconColor: Colors.red,
                   titleColor: Colors.red,
                   onTap: _logout,
+                  cardColor: cardColor,
+                  textColor: textColor,
+                  borderColor: borderColor,
+                  secondaryTextColor: secondaryTextColor,
                 ),
               ],
             ),
@@ -225,39 +268,41 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _profileOption({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required VoidCallback onTap,
+    required Color cardColor,
+    required Color textColor,
+    required Color borderColor,
+    required Color secondaryTextColor,
     Color iconColor = const Color(0xFF3989E8),
-    Color titleColor = const Color(0xFF1D3557),
+    Color? titleColor,
   }) {
     return Card(
-      color: Colors.white,
+      color: cardColor,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(
-          color: Color(0xFFE8EDF4),
-        ),
+        side: BorderSide(color: borderColor),
       ),
       child: ListTile(
         leading: Icon(icon, color: iconColor),
         title: Text(
           title,
           style: TextStyle(
-            color: titleColor,
+            color: titleColor ?? textColor,
             fontWeight: FontWeight.w600,
           ),
         ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.arrow_forward_ios,
           size: 16,
-          color: Colors.grey,
+          color: secondaryTextColor,
         ),
         onTap: onTap,
       ),
     );
   }
 }
-

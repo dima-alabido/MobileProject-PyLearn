@@ -1,5 +1,4 @@
 
-
 import 'package:material_ui/material_ui.dart';
 
 import '../admin_content/content_repository.dart';
@@ -47,21 +46,21 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3989E8);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9FC),
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFF7F9FC),
+          backgroundColor: theme.scaffoldBackgroundColor,
           elevation: 0,
-          iconTheme: const IconThemeData(color: navy),
-          title: const Text(
+          iconTheme: IconThemeData(color: colors.onSurface),
+          title: Text(
             'الدروس المفضلة',
             style: TextStyle(
-              color: navy,
+              color: colors.onSurface,
               fontWeight: FontWeight.bold,
               fontSize: 20,
             ),
@@ -72,8 +71,10 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
             future: _favoritesFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(color: blue),
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: colors.primary,
+                  ),
                 );
               }
 
@@ -88,7 +89,10 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
                         size: 40,
                       ),
                       const SizedBox(height: 12),
-                      const Text('تعذر تحميل الدروس المفضلة'),
+                      Text(
+                        'تعذر تحميل الدروس المفضلة',
+                        style: TextStyle(color: colors.onSurface),
+                      ),
                       TextButton(
                         onPressed: _refresh,
                         child: const Text('إعادة المحاولة'),
@@ -102,34 +106,35 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
 
               if (lessons.isEmpty) {
                 return RefreshIndicator(
-                  color: blue,
+                  color: colors.primary,
                   onRefresh: _refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 130),
+                    children: [
+                      const SizedBox(height: 130),
                       Icon(
                         Icons.favorite_border_rounded,
-                        color: blue,
+                        color: colors.primary,
                         size: 55,
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       Center(
                         child: Text(
                           'لا توجد دروس في المفضلة بعد',
                           style: TextStyle(
-                            color: navy,
+                            color: colors.onSurface,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Center(
                         child: Text(
                           'أضف الدروس التي تريد الرجوع إليها لاحقاً',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.blueGrey,
+                            color: colors.onSurfaceVariant,
                             fontSize: 13,
                           ),
                         ),
@@ -140,15 +145,15 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
               }
 
               return RefreshIndicator(
-                color: blue,
+                color: colors.primary,
                 onRefresh: _refresh,
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    const Text(
+                    Text(
                       'دروسك المحفوظة',
                       style: TextStyle(
-                        color: navy,
+                        color: colors.onSurface,
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                       ),
@@ -156,13 +161,15 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
                     const SizedBox(height: 7),
                     Text(
                       '${lessons.length} درس محفوظ',
-                      style: const TextStyle(
-                        color: Colors.blueGrey,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
                         fontSize: 14,
                       ),
                     ),
                     const SizedBox(height: 18),
-                    ...lessons.map(_favoriteCard),
+                    ...lessons.map(
+                      (lesson) => _favoriteCard(context, lesson),
+                    ),
                   ],
                 ),
               );
@@ -173,16 +180,17 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
     );
   }
 
-  Widget _favoriteCard(Lesson lesson) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3989E8);
+  Widget _favoriteCard(BuildContext context, Lesson lesson) {
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8EDF4)),
+        border: Border.all(
+          color: colors.outlineVariant,
+        ),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -193,32 +201,32 @@ class _StudentFavoritesPageState extends State<StudentFavoritesPage> {
           width: 43,
           height: 43,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF0F2),
+            color: colors.primaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.favorite_rounded,
-            color: Color(0xFFE87991),
+            color: colors.primary,
           ),
         ),
         title: Text(
           lesson.title,
-          style: const TextStyle(
-            color: navy,
+          style: TextStyle(
+            color: colors.onSurface,
             fontWeight: FontWeight.bold,
             fontSize: 15,
           ),
         ),
         subtitle: Text(
           lesson.categoryName,
-          style: const TextStyle(
-            color: Colors.blueGrey,
+          style: TextStyle(
+            color: colors.onSurfaceVariant,
             fontSize: 12,
           ),
         ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.arrow_back_ios_new_rounded,
-          color: blue,
+          color: colors.primary,
           size: 17,
         ),
         onTap: () => widget.onLessonTap(lesson),

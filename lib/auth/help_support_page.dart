@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 
 class HelpSupportPage extends StatefulWidget {
@@ -13,7 +14,6 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
   final _messageController = TextEditingController();
 
   static const blue = Color(0xFF3989E8);
-  static const navy = Color(0xFF1D3557);
 
   @override
   void dispose() {
@@ -27,145 +27,178 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('تم استلام رسالتك'),
-        content: const Text(
-          'شكراً لتواصلك معنا! تم تجهيز رسالتك، '
-          'وسيتم تفعيل إرسالها إلى فريق الدعم قريباً.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _emailController.clear();
-              _messageController.clear();
-            },
-            child: const Text('حسناً', style: TextStyle(color: blue)),
+      builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          title: Text(
+            'تم استلام رسالتك',
+            style: TextStyle(color: colors.onSurface),
           ),
-        ],
-      ),
+          content: Text(
+            'شكراً لتواصلك معنا! تم تجهيز رسالتك، '
+            'وسيتم تفعيل إرسالها إلى فريق الدعم قريباً.',
+            style: TextStyle(color: colors.onSurfaceVariant),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _emailController.clear();
+                _messageController.clear();
+              },
+              child: const Text(
+                'حسناً',
+                style: TextStyle(color: blue),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final borderColor = colors.outlineVariant;
+    final fieldColor = colors.surfaceContainerHighest;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9FC),
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text(
+          title: Text(
             'المساعدة والدعم',
-            style: TextStyle(color: navy, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          backgroundColor: const Color(0xFFF7F9FC),
+          backgroundColor: theme.scaffoldBackgroundColor,
+          foregroundColor: colors.onSurface,
           elevation: 0,
-          iconTheme: const IconThemeData(color: navy),
+          iconTheme: IconThemeData(color: colors.onSurface),
         ),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Icon(Icons.support_agent_rounded, size: 75, color: blue),
+            const Icon(
+              Icons.support_agent_rounded,
+              size: 75,
+              color: blue,
+            ),
             const SizedBox(height: 16),
 
-            const Text(
+            Text(
               'كيف يمكننا مساعدتك؟',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
-                color: navy,
+                color: colors.onSurface,
               ),
             ),
             const SizedBox(height: 8),
 
-            const Text(
+            Text(
               'ابحث عن إجابات للأسئلة الشائعة أو تواصل معنا.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
 
             const SizedBox(height: 30),
 
-            // Frequently Asked Questions
-            const Text(
+            Text(
               'الأسئلة الشائعة',
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
-                color: navy,
+                color: colors.onSurface,
               ),
             ),
             const SizedBox(height: 12),
 
             _faqItem(
+              context,
               'كيف يمكنني إنشاء حساب؟',
               'افتح صفحة تسجيل الدخول، ثم اختر إنشاء حساب جديد وأدخل بياناتك.',
             ),
 
             _faqItem(
+              context,
               'كيف يمكنني تسجيل الدخول؟',
               'أدخل بريدك الإلكتروني وكلمة المرور المسجلين في حسابك.',
             ),
 
             _faqItem(
+              context,
               'ماذا أفعل إذا نسيت كلمة المرور؟',
               'انتقل إلى صفحة نسيت كلمة المرور واتبع تعليمات استعادة الحساب عند تفعيل الخدمة.',
             ),
 
             _faqItem(
+              context,
               'كيف يمكنني تعديل معلوماتي الشخصية؟',
               'انتقل إلى الملف الشخصي واختر تعديل الملف الشخصي.',
             ),
 
             _faqItem(
+              context,
               'كيف يمكنني تغيير كلمة المرور؟',
               'انتقل إلى الملف الشخصي واختر تغيير كلمة المرور.',
             ),
 
             _faqItem(
+              context,
               'كيف يمكنني الوصول إلى إعدادات التطبيق؟',
               'انتقل إلى الملف الشخصي ثم اختر الإعدادات لتغيير تفضيلاتك.',
             ),
 
             const SizedBox(height: 28),
 
-            // Contact Support
-            const Text(
+            Text(
               'تواصل معنا',
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
-                color: navy,
+                color: colors.onSurface,
               ),
             ),
             const SizedBox(height: 8),
 
-            const Text(
+            Text(
               'لم تجد إجابة لسؤالك؟ أرسل لنا رسالة وسنكون سعداء بمساعدتك.',
-              style: TextStyle(color: Colors.grey, height: 1.5),
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 14),
 
             Form(
               key: _formKey,
               child: Card(
-                color: Colors.white,
+                color: colors.surface,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: const BorderSide(color: Color(0xFFE8EDF4)),
+                  side: BorderSide(color: borderColor),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'البريد الإلكتروني',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: navy,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -173,14 +206,33 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
+                        style: TextStyle(color: colors.onSurface),
+                        cursorColor: colors.primary,
                         decoration: InputDecoration(
                           hintText: 'أدخل بريدك الإلكتروني',
+                          hintStyle: TextStyle(
+                            color: colors.onSurfaceVariant,
+                          ),
                           prefixIcon: const Icon(
                             Icons.email_outlined,
                             color: blue,
                           ),
+                          filled: true,
+                          fillColor: fieldColor,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: blue,
+                              width: 1.7,
+                            ),
                           ),
                         ),
                         validator: (value) {
@@ -199,11 +251,11 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
 
                       const SizedBox(height: 20),
 
-                      const Text(
+                      Text(
                         'رسالتك',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: navy,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -211,11 +263,30 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
                       TextFormField(
                         controller: _messageController,
                         maxLines: 5,
+                        style: TextStyle(color: colors.onSurface),
+                        cursorColor: colors.primary,
                         decoration: InputDecoration(
                           hintText: 'اكتب استفسارك أو المشكلة التي تواجهك...',
+                          hintStyle: TextStyle(
+                            color: colors.onSurfaceVariant,
+                          ),
                           alignLabelWithHint: true,
+                          filled: true,
+                          fillColor: fieldColor,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: blue,
+                              width: 1.7,
+                            ),
                           ),
                         ),
                         validator: (value) {
@@ -252,11 +323,12 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
 
             const SizedBox(height: 25),
 
-            const Center(
-              child: Text(
-                'PyLearn - Learn Programming Easily',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+            Text(
+              'PyLearn - Learn Programming Easily',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 13,
               ),
             ),
           ],
@@ -265,27 +337,44 @@ class _HelpSupportPageState extends State<HelpSupportPage> {
     );
   }
 
-  Widget _faqItem(String question, String answer) {
+  Widget _faqItem(
+    BuildContext context,
+    String question,
+    String answer,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
     return Card(
-      color: Colors.white,
+      color: colors.surface,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFE8EDF4)),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: ExpansionTile(
-        leading: const Icon(Icons.help_outline, color: blue),
+        leading: const Icon(
+          Icons.help_outline,
+          color: blue,
+        ),
+        iconColor: colors.primary,
+        collapsedIconColor: colors.onSurfaceVariant,
         title: Text(
           question,
-          style: const TextStyle(fontWeight: FontWeight.w600, color: navy),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: colors.onSurface,
+          ),
         ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Text(
               answer,
-              style: const TextStyle(color: Colors.grey, height: 1.6),
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                height: 1.6,
+              ),
             ),
           ),
         ],

@@ -130,22 +130,21 @@ class _StudentLessonDetailsPageState
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
-    const background = Color(0xFFF4F5FC);
-
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final lesson = widget.lesson;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
           child: Column(
             children: [
               // Top bar
               Container(
-                color: background,
+                color: theme.scaffoldBackgroundColor,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 5,
@@ -154,17 +153,17 @@ class _StudentLessonDetailsPageState
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_forward_rounded,
-                        color: navy,
+                        color: colors.onSurface,
                       ),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'تفاصيل الدرس',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: navy,
+                          color: colors.onSurface,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -179,7 +178,9 @@ class _StudentLessonDetailsPageState
                         _isFavorite
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
-                        color: _isFavorite ? Colors.red : blue,
+                        color: _isFavorite
+                            ? Colors.red
+                            : colors.primary,
                       ),
                     ),
                   ],
@@ -199,11 +200,16 @@ class _StudentLessonDetailsPageState
                         margin: const EdgeInsets.fromLTRB(16, 12, 16, 25),
                         padding: const EdgeInsets.all(23),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [
-                              Color(0xFF244BA8),
-                              Color(0xFF3869DB),
-                            ],
+                          gradient: LinearGradient(
+                            colors: isDark
+                                ? [
+                                    const Color(0xFF172B50),
+                                    const Color(0xFF263F75),
+                                  ]
+                                : [
+                                    const Color(0xFF244BA8),
+                                    const Color(0xFF3869DB),
+                                  ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
@@ -266,15 +272,17 @@ class _StudentLessonDetailsPageState
 
                       // Lesson explanation
                       _sectionTitle(
+                        context,
                         'شرح الدرس',
                         Icons.menu_book_rounded,
                       ),
                       const SizedBox(height: 12),
                       _whiteCard(
+                        context,
                         child: Text(
                           lesson.content,
-                          style: const TextStyle(
-                            color: navy,
+                          style: TextStyle(
+                            color: colors.onSurface,
                             fontSize: 16,
                             height: 1.9,
                           ),
@@ -285,16 +293,17 @@ class _StudentLessonDetailsPageState
 
                       // Python code examples
                       _sectionTitle(
+                        context,
                         'مثال Python',
                         Icons.code_rounded,
                       ),
                       const SizedBox(height: 6),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 21),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 21),
                         child: Text(
                           'شاهد المثال البرمجي وتعرف على طريقة عمله.',
                           style: TextStyle(
-                            color: Colors.blueGrey,
+                            color: colors.onSurfaceVariant,
                             fontSize: 13,
                           ),
                         ),
@@ -304,26 +313,27 @@ class _StudentLessonDetailsPageState
                       if (lesson.codeExample.trim().isNotEmpty)
                         _codeCard(lesson.codeExample)
                       else
-                        _emptyCodeCard(),
+                        _emptyCodeCard(context),
 
                       // Expected output
                       const SizedBox(height: 25),
                       _sectionTitle(
+                        context,
                         'الناتج المتوقع',
                         Icons.terminal_rounded,
                       ),
                       const SizedBox(height: 12),
 
                       if (lesson.codeOutput.trim().isNotEmpty)
-                        _outputCard(lesson.codeOutput)
+                        _outputCard(context, lesson.codeOutput)
                       else
-                        _emptyOutputCard(),
+                        _emptyOutputCard(context),
 
                       // Completion status
                       const SizedBox(height: 27),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: _completionCard(),
+                        child: _completionCard(context),
                       ),
                     ],
                   ),
@@ -336,9 +346,12 @@ class _StudentLessonDetailsPageState
     );
   }
 
-  Widget _sectionTitle(String title, IconData icon) {
-    const navy = Color(0xFF1D3557);
-    const blue = Color(0xFF3157B7);
+  Widget _sectionTitle(
+    BuildContext context,
+    String title,
+    IconData icon,
+  ) {
+    final colors = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -348,16 +361,20 @@ class _StudentLessonDetailsPageState
             width: 39,
             height: 39,
             decoration: BoxDecoration(
-              color: const Color(0xFFE9EFFF),
+              color: colors.primaryContainer,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: blue, size: 22),
+            child: Icon(
+              icon,
+              color: colors.primary,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 11),
           Text(
             title,
-            style: const TextStyle(
-              color: navy,
+            style: TextStyle(
+              color: colors.onSurface,
               fontSize: 19,
               fontWeight: FontWeight.bold,
             ),
@@ -367,15 +384,20 @@ class _StudentLessonDetailsPageState
     );
   }
 
-  Widget _whiteCard({required Widget child}) {
+  Widget _whiteCard(
+    BuildContext context, {
+    required Widget child,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(19),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: const Color(0xFFE9ECF3)),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: child,
     );
@@ -389,7 +411,7 @@ class _StudentLessonDetailsPageState
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1D3557).withValues(alpha: 0.10),
+            color: Colors.black.withValues(alpha: 0.10),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -460,38 +482,54 @@ class _StudentLessonDetailsPageState
     );
   }
 
-  Widget _emptyCodeCard() {
+  Widget _emptyCodeCard(BuildContext context) {
     return _emptyExampleCard(
+      context,
       icon: Icons.code_rounded,
       message: 'لم تتم إضافة مثال برمجي لهذا الدرس بعد',
     );
   }
 
-  Widget _outputCard(String output) {
+  Widget _outputCard(BuildContext context, String output) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final background = isDark
+        ? const Color(0xFF193B2D)
+        : const Color(0xFFE8F5ED);
+
+    final border = isDark
+        ? const Color(0xFF315B45)
+        : const Color(0xFFD2E9DA);
+
+    final textColor = isDark
+        ? const Color(0xFFB7E4C7)
+        : const Color(0xFF276749);
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F5ED),
+        color: background,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFD2E9DA)),
+        border: Border.all(color: border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.check_circle_outline_rounded,
-                color: Color(0xFF278052),
+                color: textColor,
                 size: 19,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'Output',
                 style: TextStyle(
-                  color: Color(0xFF276749),
+                  color: textColor,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
                 ),
@@ -503,8 +541,8 @@ class _StudentLessonDetailsPageState
             textDirection: TextDirection.ltr,
             child: SelectableText(
               output,
-              style: const TextStyle(
-                color: Color(0xFF276749),
+              style: TextStyle(
+                color: textColor,
                 fontSize: 15,
                 height: 1.8,
                 fontFamily: 'monospace',
@@ -516,35 +554,43 @@ class _StudentLessonDetailsPageState
     );
   }
 
-  Widget _emptyOutputCard() {
+  Widget _emptyOutputCard(BuildContext context) {
     return _emptyExampleCard(
+      context,
       icon: Icons.terminal_rounded,
       message: 'لم تتم إضافة ناتج متوقع لهذا المثال بعد',
     );
   }
 
-  Widget _emptyExampleCard({
+  Widget _emptyExampleCard(
+    BuildContext context, {
     required IconData icon,
     required String message,
   }) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFE9ECF3)),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.blueGrey, size: 30),
+          Icon(
+            icon,
+            color: colors.onSurfaceVariant,
+            size: 30,
+          ),
           const SizedBox(height: 10),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.blueGrey,
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
               fontSize: 13,
             ),
           ),
@@ -553,21 +599,35 @@ class _StudentLessonDetailsPageState
     );
   }
 
-  Widget _completionCard() {
-    const blue = Color(0xFF3157B7);
+  Widget _completionCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final completionBackground = isDark
+        ? const Color(0xFF193B2D)
+        : const Color(0xFFE6F5EC);
+
+    final completionBorder = isDark
+        ? const Color(0xFF315B45)
+        : const Color(0xFFCDE8D7);
+
+    final completionText = isDark
+        ? const Color(0xFFB7E4C7)
+        : const Color(0xFF276749);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: _isCompleted
-            ? const Color(0xFFE6F5EC)
-            : Colors.white,
+            ? completionBackground
+            : colors.surface,
         borderRadius: BorderRadius.circular(21),
         border: Border.all(
           color: _isCompleted
-              ? const Color(0xFFCDE8D7)
-              : const Color(0xFFE9ECF3),
+              ? completionBorder
+              : colors.outlineVariant,
         ),
       ),
       child: Column(
@@ -575,34 +635,34 @@ class _StudentLessonDetailsPageState
           if (_isCompleted) ...[
             const Icon(
               Icons.celebration_rounded,
-              color: Color(0xFF278052),
+              color: Color(0xFF4CAF78),
               size: 34,
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'أحسنت! لقد أكملت هذا الدرس',
               style: TextStyle(
-                color: Color(0xFF276749),
+                color: completionText,
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
               ),
             ),
             const SizedBox(height: 15),
           ] else ...[
-            const Text(
+            Text(
               'هل انتهيت من هذا الدرس؟',
               style: TextStyle(
-                color: Color(0xFF1D3557),
+                color: colors.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
             ),
             const SizedBox(height: 7),
-            const Text(
+            Text(
               'حدد الدرس كمكتمل لتحديث تقدمك في التعلم.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.blueGrey,
+                color: colors.onSurfaceVariant,
                 fontSize: 13,
               ),
             ),
@@ -639,7 +699,7 @@ class _StudentLessonDetailsPageState
               style: ElevatedButton.styleFrom(
                 backgroundColor: _isCompleted
                     ? const Color(0xFF278052)
-                    : blue,
+                    : colors.primary,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
