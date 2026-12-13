@@ -5,35 +5,39 @@ An Arabic mobile application that teaches the Python programming language throug
 **Course:** CS 526 - Mobile Application Programming
 **University:** Imam Abdulrahman Bin Faisal University (IAU), College of Computer Science and Information Technology (CCSIT)
 **Instructor:** Amal Alhajri
-**Repository:** https://github.com/dima-alabido/MobileProject-PyLearn
+**Section:** 9FS1, Group 3
 
 ## Team
 
 | Student | Part |
 |---|---|
-| Zahra | Accounts and personal settings |
+| Dima | Quizzes, results and progress |
 | Welaya | User home and Python lessons |
-| Dima | Quizzes, scores and progress |
-| Fatimah | Admin dashboard, users and reports |
-| Kawthar | Admin content management |
+| Zahra | Login, sign up and account screens |
+| Fatimah | Admin users and reports |
+| Kawthar | Notifications and seed data |
 
 ## Features
 
 **Student side**
-- Sign up, log in, forgot/change password, edit profile, settings, help and support, log out
+- Sign up, log in, forgot/change password, edit profile, settings (notifications, dark mode), help and support, log out, delete (deactivate) account
 - Browse Python lessons by category, view lesson details and code examples, favorites, mark lessons as completed
 - Take quizzes, see the score, review correct and incorrect answers
 - Track learning progress: completed lessons, average score, latest attempts
+- Receive in-app notifications when new lessons or quizzes are published
 
 **Admin side**
-- Dashboard with statistics, user management (activate/deactivate accounts), reports
-- Manage categories, lessons, quizzes and quiz questions, publish content, send notifications
+- Dashboard with statistics
+- User management: search, filter, sort and deactivate accounts
+- Reports with a selectable period (today, last 7 days, last 30 days, all time), summary cards, an activity chart and quiz/lesson statistics
+- Manage categories, lessons, quizzes and quiz questions, publish content, review and delete sent notifications
 
 ## Technologies
 
 - Flutter and Dart
 - SQLite through the `sqflite` package (`sqflite_common_ffi_web` for web)
 - Password hashing with Argon2id (`cryptography` package)
+- `shared_preferences` for local settings (dark mode, notifications)
 - `material_ui` for the interface (Arabic, right-to-left)
 
 ## Repository structure
@@ -41,177 +45,131 @@ An Arabic mobile application that teaches the Python programming language throug
 ```
 pylearn/
 ├─ lib/
-│  ├─ main.dart                     App entry point: initializes SQLite (web too) and runs the app
+│  ├─ main.dart                      App entry point: opens the database and runs the app
+│  ├─ app_theme.dart                 Light and dark mode, saved with shared_preferences
 │  │
 │  ├─ database/
-│  │   └─ database_helper.dart      The single SQLite database (pylearn.db): creates the 11 tables,
-│  │                                default admin accounts, and user operations
+│  │   ├─ database_helper.dart       The single SQLite database (pylearn.db, version 2): creates the
+│  │   │                             11 tables, default admin accounts and user operations
+│  │   └─ seed_service.dart          Loads the starter data from assets/pylearn_seed.json on first launch
 │  │
-│  ├─ auth/                         Accounts and personal settings (Zahra)
-│  │   ├─ welcome_page.dart         First screen: login or sign up
-│  │   ├─ login_page.dart           Login for students and admins
-│  │   ├─ signup_page.dart          Student registration
-│  │   ├─ forgot_password_page.dart Password recovery
-│  │   ├─ profile_page.dart         Student profile and menu
-│  │   ├─ edit_profile_page.dart    Edit name and email
-│  │   ├─ change_password_page.dart Change password
-│  │   ├─ settings_page.dart        App settings
-│  │   ├─ help_support_page.dart    Help and support
+│  ├─ auth/                          Accounts and personal settings
+│  │   ├─ welcome_page.dart          First screen: login or sign up
+│  │   ├─ login_page.dart            Login for students and admins
+│  │   ├─ signup_page.dart           Student registration
+│  │   ├─ forgot_password_page.dart  Password recovery
+│  │   ├─ profile_page.dart          Student profile and menu
+│  │   ├─ edit_profile_page.dart     Edit name and email
+│  │   ├─ change_password_page.dart  Change password
+│  │   ├─ settings_page.dart         Notifications, dark mode, privacy, about, delete account
+│  │   ├─ help_support_page.dart     FAQs and contact form
 │  │   └─ services/
-│  │       ├─ auth_service.dart     Register and login logic
-│  │       └─ password_service.dart Argon2id hashing and verification
+│  │       ├─ auth_service.dart      Register and login logic
+│  │       └─ password_service.dart  Argon2id hashing and verification
 │  │
-│  ├─ lessons/                      User home and Python lessons (Welaya)
-│  │   ├─ student_home_page.dart          Student home: dashboard, quick cards, bottom navigation
-│  │   │                                  (also opens the quizzes and quiz progress)
-│  │   ├─ student_categories_page.dart    Lesson categories
-│  │   ├─ student_lessons_page.dart       Lessons of a category
-│  │   ├─ student_lesson_details_page.dart Lesson details, code example, favorite, mark as completed
-│  │   ├─ student_favorites_page.dart     Favorite lessons
-│  │   └─ student_progress_page.dart      Completed lessons
+│  ├─ lessons/                       User home and Python lessons
+│  │   ├─ student_home_page.dart             Student home and navigation
+│  │   ├─ student_categories_page.dart       Lesson categories
+│  │   ├─ student_lessons_page.dart          Lessons of a category
+│  │   ├─ student_lesson_details_page.dart   Lesson details, code example, favorite, mark as completed
+│  │   ├─ student_favorites_page.dart        Favorite lessons
+│  │   └─ student_progress_page.dart         Completed lessons
 │  │
-│  ├─ quiz/                         Quizzes, scores and progress (Dima)
-│  │   ├─ quiz_models.dart          QuizItem, QuizQuestion, Attempt, AnswerReview, ProgressSummary
-│  │   ├─ quiz_repository.dart      SQLite operations: load quizzes/questions, save attempt and score,
-│  │   │                            review, progress
-│  │   ├─ quiz_list_screen.dart     List of published quizzes
-│  │   ├─ quiz_screen.dart          Questions and answer selection
-│  │   ├─ result_screen.dart        Score and percentage
-│  │   ├─ review_screen.dart        Correct and incorrect answers
-│  │   └─ progress_screen.dart      Completed lessons, average score, latest attempts
+│  ├─ quiz/                          Quizzes, scores and progress
+│  │   ├─ quiz_models.dart           QuizItem, QuizQuestion, Attempt, AnswerReview, ProgressSummary
+│  │   ├─ quiz_repository.dart       SQLite operations: load quizzes and questions, save an attempt
+│  │   │                             (in a transaction), review and progress
+│  │   ├─ quiz_list_screen.dart      List of published quizzes
+│  │   ├─ quiz_screen.dart           Questions and answer selection
+│  │   ├─ result_screen.dart         Score and percentage
+│  │   ├─ review_screen.dart         Correct and incorrect answers
+│  │   └─ progress_screen.dart       Completed lessons, average score, latest attempts
 │  │
-│  ├─ admin/                        Admin dashboard, users and reports (Fatimah)
-│  │   ├─ admin_dashboard.dart      Dashboard with statistics and quick actions
-│  │   ├─ users_page.dart           User management
-│  │   └─ reports_page.dart         Reports and statistics
+│  ├─ notifications/                 Student notifications
+│  │   ├─ notifications_repository.dart   Loads notifications and marks them as read
+│  │   └─ student_notifications_page.dart Notifications screen
 │  │
-│  └─ admin_content/                Admin content management (Kawthar)
-│      ├─ models.dart               LessonCategory, Lesson, Quiz, Question
-│      ├─ content_repository.dart   SQLite operations for categories, lessons, quizzes, questions,
-│      │                            notifications, and the student side (favorites, completed lessons)
-│      ├─ common.dart               Shared colors and widgets for the admin screens
-│      ├─ categories_page.dart      Manage lesson categories
-│      ├─ lessons_pages.dart        Add, edit, delete and publish lessons
-│      ├─ quizzes_pages.dart        Create, edit, delete and publish quizzes
-│      ├─ questions_pages.dart      Add, edit and delete quiz questions
-│      └─ notification_page.dart    Review and delete sent notifications
+│  ├─ admin/                         Admin dashboard, users and reports
+│  │   ├─ admin_dashboard.dart       Dashboard with statistics and navigation
+│  │   ├─ users_page.dart            User management (search, filter, sort, deactivate)
+│  │   ├─ reports_page.dart          Reports, summary cards and activity chart
+│  │   └─ reports_repository.dart    Calculates the report statistics for the selected period
+│  │
+│  └─ admin_content/                 Admin content management
+│      ├─ models.dart                LessonCategory, Lesson, Quiz, Question
+│      ├─ content_repository.dart    SQLite operations for categories, lessons, quizzes, questions,
+│      │                             notifications and the student side (favorites, completed lessons)
+│      ├─ common.dart                Shared colors and widgets for the admin screens
+│      ├─ categories_page.dart       Manage lesson categories
+│      ├─ lessons_pages.dart         Add, edit, delete and publish lessons
+│      ├─ quizzes_pages.dart         Create, edit, delete and publish quizzes
+│      ├─ questions_pages.dart       Add, edit and delete quiz questions
+│      └─ notification_page.dart     Review and delete sent notifications
 │
-├─ test/                            Widget tests
-├─ android/                         Android platform files (generated by Flutter, not edited)
-├─ pubspec.yaml                     Packages and project settings
-├─ analysis_options.yaml            Dart lint rules
-└─ README.md                        This file
+├─ assets/pylearn_seed.json          Starter data: categories, lessons, quizzes, questions,
+│                                    notifications and a demo student account
+├─ test/                             Widget tests
+├─ android/                          Android platform files (generated by Flutter)
+├─ pubspec.yaml                      Packages and project settings
+├─ analysis_options.yaml             Dart lint rules
+└─ README.md                         This file
 ```
 
-### Root folders and files: which ones are needed?
+### Root folders and files
 
-| Folder / file | Needed? | What it is |
-|---|---|---|
-| `lib/` | Required | All the application code. This is where the team works. |
-| `pubspec.yaml` | Required | Packages (such as sqflite) and project settings. |
-| `pubspec.lock` | Keep | Locks exact package versions so everyone gets the same ones. |
-| `android/` | Required | Android platform files; needed to run on an emulator or phone. Not edited. |
-| `ios/`, `windows/`, `linux/`, `macos/`, `web/` | Not in the repository | Platform folders we do not use (the app targets Android only). `flutter create .` can generate them if ever needed. |
-| `test/` | Optional | Tests. |
-| `analysis_options.yaml` | Optional | Code style (lint) rules. |
-| `.gitignore` | Required for Git | Tells Git which generated files not to upload. |
-| `README.md` | Required | This file. |
+| Folder / file | What it is |
+|---|---|
+| `lib/` | All the application code. |
+| `assets/` | The seed data file loaded on the first launch. |
+| `pubspec.yaml`, `pubspec.lock` | Packages, project settings and locked package versions. |
+| `android/` | Android platform files, needed to run on an emulator or phone. |
+| `linux/`, `macos/`, `web/` | Platform folders created by Flutter. The app is developed and tested on Android only. |
+| `test/` | Tests. |
+| `analysis_options.yaml` | Code style (lint) rules. |
+| `.gitignore` | Tells Git which generated files are not uploaded. |
 
 ## Database (SQLite)
 
-One database, `pylearn.db`, opened by `DatabaseHelper.instance`. Tables:
+One database, `pylearn.db` (version 2), opened by `DatabaseHelper.instance` with foreign keys enabled. Tables:
 
 `users`, `categories`, `lessons`, `quizzes`, `questions`, `notifications`, `user_notifications`, `favorites`, `progress`, `results`, `result_answers`
 
-## How to work with this repository (step by step)
+On the first launch, when the database is empty, `SeedService` loads the starter content from `assets/pylearn_seed.json`, so every device begins with the same lessons and quizzes. The data is stored locally on each device, so changes made on one device do not appear on another.
 
-### Before you start (one time only)
-Make sure you have these installed on your computer:
-- Flutter and VS Code with the Flutter extension (run `flutter doctor` to check)
-- [Git](https://git-scm.com) and a GitHub account (accept the invitation to this repository)
-- Android Studio with an Android emulator (**Device Manager**), or an Android phone with USB debugging
+## How to run the app
 
-### Step 1: Clone the repository
-1. Copy the repository link: `https://github.com/dima-alabido/MobileProject-PyLearn.git` (you can also get it from the green **Code** button on the repository page).
-2. Open VS Code, then press `Ctrl+Shift+P` and type **Git: Clone**.
-3. Paste the link, press Enter, and choose a folder on your computer where the project will be saved.
-4. When VS Code asks "Would you like to open the cloned repository?", click **Open**.
+Requirements: Flutter and VS Code with the Flutter extension (check with `flutter doctor`), and an Android emulator from Android Studio (**Device Manager**) or an Android phone with USB debugging.
 
-You now have a full copy of the project on your computer.
-
-### Step 2: Install the packages
-1. In VS Code open a terminal: **Terminal > New Terminal**.
-2. Run:
+1. Clone the repository (`Ctrl+Shift+P` in VS Code, then **Git: Clone**) and open the folder.
+2. Open a terminal and install the packages:
 
 ```
 flutter pub get
 ```
 
-If the `android/` folder is missing, run `flutter create .` once before this command. It generates it and keeps our code.
-
-### Step 3: Run the app
-1. Start the Android emulator from Android Studio (**Device Manager**), or connect your phone.
-2. In the VS Code terminal run:
+3. Start the emulator, then run:
 
 ```
 flutter run
 ```
 
-3. Wait until the app opens on the emulator.
+4. While the app runs, press `r` for Hot Reload or `R` for a full restart.
 
-### Step 4: Create your own branch (first time only)
-Do not work directly on `main`. Create a branch for your part:
-1. Press `Ctrl+Shift+P` and type **Git: Create Branch**.
-2. Name it after your part, for example `feature/quiz`, `feature/auth`, `feature/lessons`, `feature/admin` or `feature/admin-content`.
+To start again from a clean database, use **Wipe Data** for the emulator in Device Manager. The starter data is loaded again on the next launch.
 
-### Step 5: Work on your part
-1. Edit only the files in your own folder under `lib/` (see the table above).
-2. Save the file, then press `r` in the terminal where the app is running. Your change appears immediately on the emulator (Hot Reload). Press `R` for a full restart.
+## Working with Git
 
-### Step 6: Commit your work
-A commit saves a snapshot of your changes on your computer.
-1. Click the **Source Control** icon on the left of VS Code (the branch icon).
-2. Write a short message in the box (for example `add quiz review screen`).
-3. Click **Commit**. If VS Code asks to stage changes, choose **Yes** (or **Always**).
-
-### Step 7: Push your branch to GitHub
-- First time for this branch: click **Publish Branch**.
-- After that: click **Sync Changes** (or **Push**).
-
-### Step 8: Open a Pull Request
-1. On GitHub, you will see **Compare & pull request** for your branch. Click it.
-2. Write a short description and click **Create pull request**.
-3. Another team member reviews it, then clicks **Merge**.
-
-### Every day after that
-1. Switch to `main` (bottom-left corner of VS Code) and click **Sync Changes** to download the team's work.
-2. Switch back to your branch (or create a new one for the next feature).
-3. Merge the updated `main` into your branch (`Ctrl+Shift+P > Git: Merge Branch > main`) so you work on the latest code.
-4. Repeat Steps 5 to 8.
+1. Do not work directly on `main`. Create a branch for your part (`Ctrl+Shift+P`, then **Git: Create Branch**), for example `feature/quiz`.
+2. Work only in your own folder under `lib/`.
+3. Commit small changes often with clear messages, then **Publish Branch** or **Sync Changes**.
+4. Open a Pull Request on GitHub. Another team member reviews it and clicks **Merge**.
+5. Every day, update `main` first (**Sync Changes**) and merge it into your branch before you continue.
 
 ### Rules
-- Each member works only in her own folder.
-- Shared files (`lib/main.dart`, `pubspec.yaml`, `lib/database/database_helper.dart`) are edited by one person only. If you need a change there, ask her.
-- Adding a package: tell the team first, then run `flutter pub add <package>` (this edits `pubspec.yaml`).
-- If you need a new database table or column, ask the person responsible for the database file so everyone uses the same schema.
-- Do not commit generated folders such as `build/` or `.dart_tool/` (`.gitignore` excludes them).
-- Commit small changes often, with clear messages.
+- Shared files (`lib/main.dart`, `pubspec.yaml`, `lib/database/database_helper.dart`) are edited by one person only. Ask her if you need a change there.
+- Tell the team before adding a package, then run `flutter pub add <package>`.
+- If you need a new table or column, ask the person responsible for the database file so everyone uses the same schema.
+- Do not commit generated files or folders such as `build/`, `.dart_tool/` or `ephemeral/`. Do not commit local settings such as the NDK version in `android/app/build.gradle.kts`.
 
 ### If you get a merge conflict
-It happens when two people edit the same lines. VS Code shows the conflict with the options **Accept Current Change**, **Accept Incoming Change** or **Accept Both**. Choose the correct one, save the file, commit, and ask the team if you are not sure.
-
----
-
-# Note for the team (not part of the README, delete before submission)
-
-Issues found when the parts were put together:
-
-1. **Fatimah: users and reports pages use hard-coded data.** `admin/users_page.dart` has a fixed list of fake users and `admin/reports_page.dart` has fixed chart values. They must read from the `users`, `results` and `progress` tables, and activating/deactivating must update `users.is_active`.
-2. **`lessons/` depends on `admin_content/`.** The student pages use `ContentRepository` and the models from `lib/admin_content/`. This works, but if you want a cleaner structure, move `content_repository.dart` and `models.dart` to a shared folder (for example `lib/data/`) and update the imports. Do it once, by one person.
-3. **Quizzes appear only after publishing.** A quiz is shown to students only if the quiz and its lesson are both published and it has questions.
-4. **Quiz progress is on the student home** (the two quiz cards). The old "completed lessons" page (`student_progress_page.dart`) is separate from the quiz progress page (`quiz/progress_screen.dart`). Consider merging them into one progress page.
-5. **Android only.** The app is tested on an Android emulator or phone. Running on Chrome needs extra sqflite web setup and is not supported for now.
-6. **Admin accounts.** Two default admins are created automatically (`fatimah@pylearn.com` and `zahra@pylearn.com`, password `12345678`). Change or remove them before submission.
-7. **Tests** are minimal. Add real tests if the course requires them.
-8. **Edit rules.** Only one person edits `main.dart`, `pubspec.yaml` and `database_helper.dart`.
-9. **Do not upload `build/`, `.dart_tool/`, `.idea/`** (they made the project 184 MB and GitHub rejected it). `.gitignore` already excludes them, so use Git or upload only `lib/`, `test/`, `android/` and the root files.
+VS Code shows the conflict with the options **Accept Current Change**, **Accept Incoming Change** or **Accept Both**. Choose the correct one, save the file, commit, and ask the team if you are not sure.
