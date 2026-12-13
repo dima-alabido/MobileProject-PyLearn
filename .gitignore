@@ -54,3 +54,7 @@ android/.gradle/
 android/app/debug
 android/app/profile
 android/app/release
+**/ephemeral/
+**/GeneratedPluginRegistrant.*
+linux/flutter/generated_plugin*
+.vscode/
