@@ -156,20 +156,3 @@ flutter run
 4. While the app runs, press `r` for Hot Reload or `R` for a full restart.
 
 To start again from a clean database, use **Wipe Data** for the emulator in Device Manager. The starter data is loaded again on the next launch.
-
-## Working with Git
-
-1. Do not work directly on `main`. Create a branch for your part (`Ctrl+Shift+P`, then **Git: Create Branch**), for example `feature/quiz`.
-2. Work only in your own folder under `lib/`.
-3. Commit small changes often with clear messages, then **Publish Branch** or **Sync Changes**.
-4. Open a Pull Request on GitHub. Another team member reviews it and clicks **Merge**.
-5. Every day, update `main` first (**Sync Changes**) and merge it into your branch before you continue.
-
-### Rules
-- Shared files (`lib/main.dart`, `pubspec.yaml`, `lib/database/database_helper.dart`) are edited by one person only. Ask her if you need a change there.
-- Tell the team before adding a package, then run `flutter pub add <package>`.
-- If you need a new table or column, ask the person responsible for the database file so everyone uses the same schema.
-- Do not commit generated files or folders such as `build/`, `.dart_tool/` or `ephemeral/`. Do not commit local settings such as the NDK version in `android/app/build.gradle.kts`.
-
-### If you get a merge conflict
-VS Code shows the conflict with the options **Accept Current Change**, **Accept Incoming Change** or **Accept Both**. Choose the correct one, save the file, commit, and ask the team if you are not sure.
